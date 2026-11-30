@@ -1,0 +1,29 @@
+# Entornos
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secretos
+.env
+
+# Datos y artefactos (no van a git; ver docs/05_datos.md)
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+models/*
+!models/.gitkeep
+reports/figures/*
+!reports/figures/.gitkeep
+lightning_logs/
+mlruns/
+
+# Sistema
+.DS_Store
+.vscode/

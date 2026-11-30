@@ -1,0 +1,7 @@
+# Override para pronóstico de precios (proveedores / commodities)
+forecast:
+  horizon: 28
+models:
+  stats: [Naive, RandomWalkWithDrift, AutoETS, Theta]
+backtest:
+  metrics: [smape, mae, bias]

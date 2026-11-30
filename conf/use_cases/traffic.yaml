@@ -1,0 +1,8 @@
+# Override de conf/config.yaml para el caso de tráfico horario
+data:
+  freq: h
+forecast:
+  horizon: 168        # una semana en horas
+  season_length: 24
+anomaly:
+  min_history: 336

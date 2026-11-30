@@ -1,0 +1,65 @@
+# Configuración global — única fuente de verdad de parámetros.
+# Los casos de uso pueden sobreescribir secciones en conf/use_cases/<caso>.yaml
+
+project:
+  name: forecaster
+  country: CO            # festivos de Colombia (paquete holidays)
+  currency: COP
+  seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  models: models
+  reports: reports
+
+data:
+  # Esquema canónico Nixtla: unique_id, ds, y (+ exógenas)
+  freq: D
+  id_col: unique_id
+  time_col: ds
+  target_col: y
+  hierarchy: [region, store, item]   # de mayor a menor nivel
+  exog: [price, promo]
+
+calendar_features:        # features de calendario colombiano
+  holidays: true          # festivos (Ley Emiliani incluida en holidays.CO)
+  quincena: true          # días de pago 15 y último del mes (+/- ventana)
+  quincena_window: 2
+  prima: true             # junio y diciembre (prima de servicios)
+
+engine: native            # native (núcleo propio) | nixtla (requiere extra [nixtla])
+
+forecast:
+  horizon: 28
+  intervals: conformal    # conformal (por backtest) | residual (normal sobre residuos)
+  conformal_windows: 2
+  levels: [80, 95]
+  season_length: 7
+
+backtest:
+  n_windows: 3
+  step_size: 28
+  metrics: [mae, rmse, smape, mase]
+
+models:
+  stats: [AutoETS, Theta, SeasonalNaive, WindowAverage]   # AutoARIMA: solo motor nixtla por ahora
+  intermittent: [CrostonSBA, CrostonOptimized, ADIDA, IMAPA, TSB]
+  ml:
+    scaling: mean         # escalado por serie para el modelo global (none | mean)
+    lags: [1, 7, 14, 28]
+    rolling_windows: [7, 28]
+    lgbm_params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, verbosity: -1}
+  neural:
+    enabled: false        # requiere extra [neural] + engine nixtla
+    models: [NHITS]
+    max_steps: 300
+    input_size_factor: 2  # input_size = factor * horizon
+
+anomaly:
+  level: 99               # intervalo de predicción; fuera de él = anomalía
+  min_history: 56
+
+hierarchical:
+  reconcilers: [BottomUp, TopDown, MinTrace_ols, MinTrace_wls_struct, MinTrace_mint_shrink]
