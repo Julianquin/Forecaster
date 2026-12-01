@@ -15,7 +15,7 @@ la épica **E0** y luego **E1** de este documento.
 
 | Estado | Tarea | Esf. | Notas |
 |---|---|---|---|
-| [ ] | Clonar el repo desde GitHub en la máquina nueva | S | Pasos en `docs/github.md` |
+| [ ] | Clonar `git@github.com:Julianquin/Forecaster.git` en la máquina nueva (crear allá su propia llave SSH) | S | Pasos en `docs/github.md` |
 | [ ] | Copiar `data/raw/DATA FORECAST/` (12 GB) — **no está en git** | S | Disco externo / red. `data/interim` se regenera con `make ingest` (~15 min) |
 | [ ] | `make setup-gpu` (PyTorch CUDA 12.8; obligatorio para Blackwell sm_120) | S | Verificar `device_info()` → `device: cuda`, `sm_120` |
 | [ ] | Correr `make test` y `make lint` en la máquina nueva | S | |
