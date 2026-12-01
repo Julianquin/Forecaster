@@ -27,3 +27,9 @@ mlruns/
 # Sistema
 .DS_Store
 .vscode/
+
+# Llaves y credenciales (nunca versionar)
+id_rsa*
+id_ed25519*
+*.pem
+*.key
