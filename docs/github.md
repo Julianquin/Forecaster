@@ -4,7 +4,7 @@
 1. Entrar a https://github.com/new
 2. Nombre: `Forecaster` · Visibilidad: **Private** (recomendado: producto comercial).
 3. **No** marcar "Add a README", ".gitignore" ni licencia (el repo local ya los tiene).
-4. Crear y copiar la URL (`git@github.com:<usuario>/Forecaster.git` o la HTTPS).
+4. Crear y copiar la URL (`git@github.com:Julianquin/Forecaster.git` o la HTTPS).
 
 ## 2. Autenticación (elegir una)
 **SSH (recomendado):**
@@ -21,7 +21,7 @@ tokens, permiso Contents: read/write sobre el repo) y usarlo como contraseña al
 cd ~/proyectos/Forecaster
 git config user.name  "<tu nombre>"            # si no está configurado
 git config user.email "<tu correo de GitHub>"
-git remote add origin git@github.com:<usuario>/Forecaster.git
+git remote add origin git@github.com:Julianquin/Forecaster.git
 git push -u origin main
 ```
 Qué se sube: código, docs, config, tests y tablas de resultados (`reports/benchmarks/`).
@@ -30,7 +30,7 @@ interim), `models/`, `.env`.
 
 ## 4. Continuar en la máquina con GPU (RTX 5090)
 ```bash
-git clone git@github.com:<usuario>/Forecaster.git
+git clone git@github.com:Julianquin/Forecaster.git
 cd Forecaster
 python3 -m venv .venv && .venv/bin/pip install -U pip
 make setup-gpu        # PyTorch con CUDA 12.8 (necesario para Blackwell) + extras
