@@ -28,10 +28,11 @@ nixtla = ["statsforecast>=2.0", "mlforecast>=1.0", "hierarchicalforecast>=1.0"]
 neural = ["neuralforecast>=3.0"]          # trae torch (~2 GB); instalar solo si se usa
 fast = ["numba>=0.59"]                    # acelera los bucles del núcleo si está disponible
 explain = ["shap>=0.45"]
+data = ["duckdb>=1.0", "py7zr>=0.21"]    # ingesta de datasets grandes (M5, Favorita) y .7z
 app = ["fastapi>=0.110", "uvicorn>=0.29", "streamlit>=1.35", "plotly>=5.20"]
 timegpt = ["nixtla>=0.6"]
 dev = ["pytest>=8", "ruff>=0.5"]
-all = ["forecaster[nixtla,explain,app,dev]"]
+all = ["forecaster[nixtla,explain,app,dev,data]"]
 
 [project.scripts]
 forecaster = "forecaster.cli:app"
@@ -49,3 +50,7 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff.lint.per-file-ignores]
+# SQL embebido (DuckDB) y tabla de documentación: partir líneas empeora la legibilidad
+"src/forecaster/data/loaders.py" = ["E501"]

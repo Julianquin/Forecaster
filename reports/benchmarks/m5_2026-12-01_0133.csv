@@ -1,0 +1,7 @@
+model,wape_global,bias_%,rmsse_mean,stores,n_series
+AutoETS,72.197,-4.905,0.77,CA_1,3047
+TSB,74.398,-2.692,0.779,CA_1,3047
+LightGBM,74.501,2.271,0.768,CA_1,3047
+WindowAverage,74.772,-4.528,0.783,CA_1,3047
+CrostonSBA,75.935,-5.333,0.785,CA_1,3047
+SeasonalNaive,86.794,-5.549,1.003,CA_1,3047

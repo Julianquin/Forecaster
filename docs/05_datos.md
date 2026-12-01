@@ -35,10 +35,27 @@ save_dataset(df, "data/interim/cliente_ventas_2026-12-01.parquet")
 Verdad conocida (para validar): elasticidades por ítem en `df.attrs["elasticities"]`,
 canibalización 0.5 en `df.attrs["cannibalization"]`.
 
-### Datasets del usuario (pendiente — P0)
-> El usuario tiene varios conjuntos de datos que aún no están en el repo. Registrar cada uno
-> aquí al incorporarlo, con la plantilla `docs/templates/data_card.md`.
+### Datasets públicos de referencia (aportados por el usuario, 2026-12-01)
+Ubicación: `data/raw/DATA FORECAST/` (12 GB, inmutable). Ingesta con
+`forecaster.data.loaders` → `data/interim/<dataset>/` (Parquet, ~220 MB en total).
+Comando: `forecaster ingest <dataset>` (o `all`).
 
+| Dataset | Series | Frecuencia | Periodo | Casos de uso principales | Data card |
+|---|---|---|---|---|---|
+| M5 (Walmart 2020) | 30.490 | diaria | 2011-01 → 2016-05 | demanda, intermitente, jerárquico, precio/what-if | [m5](datasets/m5.md) |
+| Favorita (Ecuador) | 1.729 tienda×familia | diaria | 2013-01 → 2017-08 | demanda, promociones, tráfico, señales — **el más cercano a Colombia** | [favorita](datasets/favorita.md) |
+| Walmart 2014 | 3.331 | semanal | 2010-02 → 2012-10 | jerárquico, markdowns, señales exógenas | [walmart2014](datasets/walmart2014.md) |
+| Electricidad (UCI) | 370 | horaria | 2011 → 2014 | tráfico/carga horaria, anomalías | [electricidad](datasets/electricidad.md) |
+| M4 | 100.000 (H/D/W ingeridos) | mixta | — | benchmark estadístico estándar | [m4](datasets/m4.md) |
+
+También en esa carpeta: notebooks previos del usuario (`FORE_LOAD_DATA.ipynb`: cargadores de
+estos 5 datasets, base de `loaders.py`; `EMB PROMOS.ipynb`: embeddings Word2Vec de
+combinaciones de promociones → idea en backlog).
+
+> Ninguno es de un cliente colombiano. Antes de vender, conseguir al menos un dataset real
+> de retail colombiano (piloto). Las licencias de Kaggle son de competencia: uso para I+D.
+
+### Datasets de clientes (pendiente)
 | Nombre | Origen | Archivo en `data/raw/` | Series | Frecuencia | Periodo | Casos de uso | Data card |
 |---|---|---|---|---|---|---|---|
 | _(pendiente)_ | | | | | | | |

@@ -30,6 +30,27 @@ sesión** agregar una entrada (plantilla abajo) y actualizar "Estado actual" en 
 
 ---
 
+## 2026-12-01 · Sesión 1 (cont.) — Datasets públicos y benchmarks
+**Objetivo:** incorporar los datasets del usuario y validar el núcleo con datos reales.
+
+**Hecho:**
+- Commit inicial `cc88457`.
+- Datos del usuario en `data/raw/DATA FORECAST/`: M5, Favorita (Ecuador), Walmart 2014,
+  Electricidad UCI, M4 + notebooks previos (cargadores; embeddings Word2Vec de promos).
+  Todos públicos; **ninguno colombiano**.
+- `forecaster/data/loaders.py` (DuckDB → Parquet, ADR 0005): 12 GB CSV → ~220 MB en `data/interim/`.
+  CLI `forecaster ingest|bench-m4|bench-m5`. Data cards en `docs/datasets/`.
+- EXP-003 M4: paridad con Nixtla y 2–6× más rápido.
+- EXP-004 M5 CA_1: AutoETS 72.2 WAPE gana; LightGBM 74.5 (L2) / 73.4 (Tweedie).
+
+**Preguntas abiertas al usuario:** ¿implementar ya exógenas rezagadas y un modelo
+estadístico con exógenas, o dejarlo en el backlog? (pregunta hecha, sin respuesta aún).
+
+**Pendiente / siguiente sesión:** Favorita (el más cercano a Colombia) con promos y
+festivos; mejoras del modelo global (backlog P1); Walmart jerárquico; electricidad anomalías.
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**

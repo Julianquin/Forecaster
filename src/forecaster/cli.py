@@ -158,5 +158,39 @@ def benchmark(
     )
 
 
+@app.command()
+def ingest(
+    dataset: str = typer.Argument(..., help="m5 | favorita | walmart | electricity | m4 | all"),
+):
+    """Convierte datasets públicos de data/raw/DATA FORECAST al formato canónico (data/interim)."""
+    from forecaster.data.loaders import DATASETS
+
+    names = list(DATASETS) if dataset == "all" else [dataset]
+    for n in names:
+        t = time.time()
+        DATASETS[n]()
+        typer.echo(f"✓ {n} ({time.time() - t:.0f}s)")
+
+
+@app.command("bench-m4")
+def bench_m4(group: str = "Hourly", n_series: int = typer.Option(None, help="Muestra aleatoria")):
+    """Benchmark M4 (sMAPE, MASE en el test oficial): núcleo propio vs Nixtla."""
+    from forecaster.benchmarks import run_m4, summarize
+
+    res = run_m4(group, n_series=n_series)
+    typer.echo(summarize(res).to_string())
+    typer.echo(res.groupby("engine").seconds.first().to_dict())
+
+
+@app.command("bench-m5")
+def bench_m5(stores: str = "CA_1", start: str = "2014-01-01", ml: bool = True):
+    """Holdout oficial M5 (28 días): modelos locales + LightGBM global con precio/SNAP/eventos."""
+    from forecaster.benchmarks import run_m5
+
+    res = run_m5(stores=tuple(stores.split(",")), start=start, use_ml=ml)
+    typer.echo(res["board"].to_string())
+    typer.echo(f"series: {res['n_series']} · tiempos: {res['times']}")
+
+
 if __name__ == "__main__":
     app()

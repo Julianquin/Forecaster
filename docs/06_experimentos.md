@@ -35,3 +35,58 @@ Tiempo: núcleo 15.0 s · Nixtla 19.2 s (una sola corrida; Nixtla incluye arranq
   - Anomalías local, nivel 99 → 99.99: alertas 153 → 31, precisión 0.08 → 0.16.
 - **Conclusión:** el producto funciona de punta a punta. Limitaciones a trabajar:
   atenuación de elasticidad en ítems muy elásticos y precisión de anomalías (backlog P1).
+
+## EXP-003 · 2026-12-01 · M4 (test oficial): núcleo propio vs Nixtla
+- **Objetivo:** validar el núcleo estadístico en el benchmark estándar de la industria.
+- **Datos:** M4 Hourly (414 series, completo), Weekly (359, completo), Daily (muestra 1.000 de 4.227, seed 0).
+- **Config:** horizontes oficiales (H 48, W 13, D 14); MASE con estacionalidad H 24, D/W 1.
+- **Comando:** `forecaster bench-m4 --group Hourly` (resultados CSV en `reports/benchmarks/`).
+
+| Frecuencia | Modelo | sMAPE propio | sMAPE Nixtla | MASE propio | MASE Nixtla |
+|---|---|---|---|---|---|
+| Hourly | SeasonalNaive | 13.912 | 13.912 | 1.193 | 1.193 |
+| Hourly | AutoETS | 17.364 | 17.192 | **1.549** | 1.606 |
+| Hourly | Theta | 18.135 | 18.133 | 2.454 | 2.454 |
+| Weekly | AutoETS | 9.041 | **8.706** | **2.356** | 2.548 |
+| Weekly | Theta | **9.063** | 9.143 | 2.637 | 2.641 |
+| Weekly | Naive | 9.161 | 9.161 | 2.777 | 2.777 |
+| Daily | Theta | 3.080 | 3.080 | 3.348 | 3.348 |
+| Daily | AutoETS | 3.147 | **3.092** | 3.386 | **3.353** |
+| Daily | Naive | 3.070 | 3.070 | 3.361 | 3.361 |
+
+Tiempo (s, 4 núcleos): Hourly 87.7 vs 172.9 · Weekly 29.4 vs 47.1 · Daily 85.8 vs 512.9.
+
+- **Conclusiones:**
+  - Paridad de precisión: Theta y baselines idénticos; AutoETS alterna (mejor MASE en H/W,
+    peor sMAPE) por diferencias en el espacio de modelos (Nixtla incluye ETS multiplicativo).
+  - Núcleo propio 2–6× más rápido en este hardware.
+  - En Hourly, SeasonalNaive gana a todos: la estacionalidad diaria de 24 h domina y ETS
+    aditivo con m=24 no la captura bien → prioridad para MSTL / doble estacionalidad.
+  - En Daily nada le gana claramente a Naive (resultado conocido de M4 Daily).
+
+## EXP-004 · 2026-12-01 · M5 holdout oficial, tienda CA_1
+- **Objetivo:** primer benchmark retail real: modelos locales vs LightGBM global con exógenas.
+- **Datos:** M5 tienda CA_1, 3.047 ítems con ≥112 días de historia, desde 2014-01-01.
+  Test = últimos 28 días (2016-04-25 → 2016-05-22). 68% de ceros en M5.
+- **Comando:** `forecaster bench-m5 --stores CA_1`
+
+| Modelo | WAPE global | Sesgo | RMSSE medio |
+|---|---|---|---|
+| AutoETS | **72.20** | −4.9% | 0.770 |
+| TSB | 74.40 | −2.7% | 0.779 |
+| LightGBM L2 (precio, SNAP, eventos) | 74.50 | +2.3% | **0.768** |
+| WindowAverage | 74.77 | −4.5% | 0.783 |
+| CrostonSBA | 75.94 | −5.3% | 0.785 |
+| SeasonalNaive | 86.79 | −5.5% | 1.003 |
+
+Prueba adicional de LightGBM: Tweedie (p=1.1, sin escalado) WAPE 73.44 / sesgo −1.2%;
+Tweedie sin exógenas 74.06 → las exógenas aportan ~0.6 pp.
+Tiempo: locales 429 s (5 modelos × 3.047 series), LightGBM 63 s.
+
+- **Conclusiones:**
+  - En una sola tienda, AutoETS es el mejor en WAPE; LightGBM es el mejor en RMSSE.
+  - Tweedie > L2 para demanda intermitente: debe ser opción de primera clase del global.
+  - El LightGBM actual es básico frente a las soluciones ganadoras de M5 (más features,
+    todas las tiendas, ensambles). Las tareas están en el backlog P1; no se iteró más en esta sesión.
+  - Todos los modelos quedan con sesgo negativo (subpronóstico), salvo LightGBM L2:
+    importante para retail porque subpronosticar causa quiebres de stock.

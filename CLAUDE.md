@@ -48,6 +48,8 @@ make dashboard    # :8501                    | make api         # :8000/docs
 - **Fase 1 (MVP técnico) completa** sobre datos sintéticos: 12 casos de uso + 4 de
   explicabilidad, CLI, API, dashboard. 36 tests verdes (incluye test que prohíbe importar Nixtla fuera del adaptador), ruff limpio.
 - Núcleo propio ≈ Nixtla en precisión (AutoETS WAPE 56.09 vs 55.98) — `docs/06_experimentos.md`.
-- **Siguiente:** cargar datasets reales del usuario (aún no están en `data/raw/`) y
-  correr EDA + benchmark sobre ellos. Ver `docs/04_backlog.md` (P0).
+- Datasets públicos ingeridos (M5, Favorita, Walmart 2014, Electricidad, M4) → `data/interim/`
+  con `forecaster.data.loaders` (DuckDB). Data cards en `docs/datasets/`.
+- M4: paridad con Nixtla, 2–6× más rápido (EXP-003). M5 CA_1: AutoETS gana a LightGBM (EXP-004).
+- **Siguiente:** Favorita (más cercano a Colombia) y mejoras del modelo global (backlog P1).
 - Última sesión: ver final de `docs/bitacora.md`.
