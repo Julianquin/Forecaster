@@ -35,8 +35,21 @@ cd Forecaster
 python3 -m venv .venv && .venv/bin/pip install -U pip
 make setup-gpu        # PyTorch con CUDA 12.8 (necesario para Blackwell) + extras
 ```
-- Copiar `data/raw/DATA FORECAST/` desde la otra máquina (disco externo o red) a la misma ruta.
-- Regenerar datos intermedios: `make ingest` (~15 min) y `make demo-data`.
+- **Datos (no están en git).** Opción recomendada: copiar solo los Parquet procesados
+  (`data/interim`, ~190 MB comprimido). En la máquina de origen:
+  ```bash
+  tar -czf ~/forecaster_data_interim_<fecha>.tar.gz \
+      --exclude='data/interim/.duckdb_tmp' --exclude='data/interim/favorita/extracted' data/interim
+  ```
+  Llevar el archivo (USB / OneDrive / Drive) y en la máquina nueva, desde la raíz del repo:
+  ```bash
+  tar -xzf /ruta/forecaster_data_interim_<fecha>.tar.gz     # crea data/interim/...
+  make demo-data                                             # datos sintéticos
+  ```
+  Los cargadores (`load_m5`, `load_favorita`, `load_walmart`, `load_electricity`, `load_m4`)
+  leen directo de `data/interim` sin necesitar los CSV crudos.
+  Alternativa: copiar `data/raw/DATA FORECAST/` (12 GB) y correr `make ingest` (~15 min);
+  es necesario solo para reingerir o para M4 Monthly/Quarterly/Yearly (aún no ingeridos).
 - Verificar: `make test` y
   `.venv/bin/python -c "from forecaster.core.device import device_info; print(device_info())"`
   → debe mostrar `device: cuda` y `sm_120`.
