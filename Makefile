@@ -1,7 +1,8 @@
 PY ?= .venv/bin/python
 DATA ?= data/raw/retail_sintetico.parquet
 
-.PHONY: help setup setup-full demo-data validate forecast backtest benchmark hierarchical anomalies test lint format api dashboard docker clean
+
+.PHONY: help setup setup-full setup-gpu ingest demo-data validate forecast backtest benchmark hierarchical anomalies test lint format api dashboard docker clean
 
 help:            ## Lista de comandos
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -11,8 +12,17 @@ setup:           ## Crea .venv e instala núcleo + app + dev (sin Nixtla)
 	$(PY) -m pip install -U pip
 	$(PY) -m pip install -e ".[app,explain,dev]"
 
-setup-full:      ## Igual que setup + motor Nixtla opcional (benchmark)
-	$(PY) -m pip install -e ".[app,explain,dev,nixtla]"
+setup-full:      ## setup + datos + Nixtla (benchmark) + redes en CPU
+	$(PY) -m pip install -e ".[app,explain,dev,data,nixtla,boost]"
+	$(PY) -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+setup-gpu:       ## setup-full con PyTorch CUDA 12.8 (requerido por RTX 50xx / Blackwell)
+	$(PY) -m pip install -e ".[app,explain,dev,data,nixtla,boost]"
+	$(PY) -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+	$(PY) -c "from forecaster.core.device import device_info; print(device_info())"
+
+ingest:          ## Ingiere los datasets públicos (requiere data/raw/DATA FORECAST)
+	$(PY) -m forecaster.cli ingest all
 
 demo-data:       ## Genera datos sintéticos en data/raw
 	$(PY) -m forecaster.cli demo-data

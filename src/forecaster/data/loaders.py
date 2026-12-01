@@ -86,9 +86,13 @@ def ingest_m5(force: bool = False) -> Path:
     return out
 
 
-def load_m5(stores: list[str] | None = None, cats: list[str] | None = None,
-            depts: list[str] | None = None, start: str | None = None,
-            drop_before_first_sale: bool = True) -> pd.DataFrame:
+def load_m5(
+    stores: list[str] | None = None,
+    cats: list[str] | None = None,
+    depts: list[str] | None = None,
+    start: str | None = None,
+    drop_before_first_sale: bool = True,
+) -> pd.DataFrame:
     """Carga un subconjunto de M5. Recorta cada serie antes de su primera venta / precio
     (el ítem aún no existía en la tienda: esos ceros no son demanda)."""
     path = ingest_m5()
@@ -126,8 +130,10 @@ def ingest_favorita(force: bool = False) -> dict[str, Path]:
     % de ítems en promo; transacciones (tráfico), petróleo y festivos (Ecuador)."""
     src = RAW / "favorita-grocery-sales-forecasting"
     ext = INTERIM / "favorita" / "extracted"
-    outs = {k: _out("favorita", k) for k in ("store_family", "transactions", "oil", "holidays",
-                                              "stores")}
+    outs = {
+        k: _out("favorita", k)
+        for k in ("store_family", "transactions", "oil", "holidays", "stores")
+    }
     if all(p.exists() for p in outs.values()) and not force:
         return outs
     for name in ("items", "stores", "oil", "holidays_events", "transactions"):
@@ -167,8 +173,9 @@ def ingest_favorita(force: bool = False) -> dict[str, Path]:
     return outs
 
 
-def load_favorita(stores: list[str] | None = None, families: list[str] | None = None,
-                  start: str | None = None) -> pd.DataFrame:
+def load_favorita(
+    stores: list[str] | None = None, families: list[str] | None = None, start: str | None = None
+) -> pd.DataFrame:
     """Tienda×familia diario, con días faltantes = 0 (excepto 25-dic y 1-ene: tiendas cerradas,
     se excluyen) y exógenas: promo_share, oil (ffill), festivo nacional Ecuador."""
     p = ingest_favorita()
@@ -219,8 +226,17 @@ def load_walmart() -> pd.DataFrame:
     df = tr.merge(ft, on=["Store", "Date"], how="left").merge(st, on="Store", how="left")
     md = [f"MarkDown{i}" for i in range(1, 6)]
     df[md] = df[md].fillna(0)
-    df = df.rename(columns={"Store": "store", "Dept": "dept", "Date": "ds", "Weekly_Sales": "y",
-                            "IsHoliday": "holiday", "Type": "store_type", "Size": "store_size"})
+    df = df.rename(
+        columns={
+            "Store": "store",
+            "Dept": "dept",
+            "Date": "ds",
+            "Weekly_Sales": "y",
+            "IsHoliday": "holiday",
+            "Type": "store_type",
+            "Size": "store_size",
+        }
+    )
     df["store"], df["dept"] = df["store"].astype(str), df["dept"].astype(str)
     df["unique_id"] = df["store"] + "/" + df["dept"]
     df["holiday"] = df["holiday"].astype(int)
@@ -238,8 +254,13 @@ def load_electricity(clients: int | None = None, freq: str = "h") -> pd.DataFram
     Recorta los ceros iniciales de cada cliente (aún no conectado)."""
     out = _out("electricity", f"electricity_{freq}")
     if not out.exists():
-        raw = pd.read_csv(RAW / "ELECTRICIDAD" / "LD2011_2014.txt", sep=";", decimal=",",
-                          index_col=0, parse_dates=True)
+        raw = pd.read_csv(
+            RAW / "ELECTRICIDAD" / "LD2011_2014.txt",
+            sep=";",
+            decimal=",",
+            index_col=0,
+            parse_dates=True,
+        )
         # la marca de tiempo es el FIN del intervalo de 15 min
         e = (raw / 4).resample(freq, label="left", closed="right").sum()  # kWh
         long = e.reset_index(names="ds").melt(id_vars="ds", var_name="unique_id", value_name="y")
@@ -255,10 +276,8 @@ def load_electricity(clients: int | None = None, freq: str = "h") -> pd.DataFram
 
 
 # ============================================================================ M4
-M4_SEASONALITY = {"Hourly": 24, "Daily": 1, "Weekly": 1, "Monthly": 12, "Quarterly": 4,
-                  "Yearly": 1}
-M4_HORIZON = {"Hourly": 48, "Daily": 14, "Weekly": 13, "Monthly": 18, "Quarterly": 8,
-              "Yearly": 6}
+M4_SEASONALITY = {"Hourly": 24, "Daily": 1, "Weekly": 1, "Monthly": 12, "Quarterly": 4, "Yearly": 1}
+M4_HORIZON = {"Hourly": 48, "Daily": 14, "Weekly": 13, "Monthly": 18, "Quarterly": 8, "Yearly": 6}
 
 
 def _m4_wide_to_long(path: Path, offset: dict | None = None) -> pd.DataFrame:
@@ -269,13 +288,15 @@ def _m4_wide_to_long(path: Path, offset: dict | None = None) -> pd.DataFrame:
     for uid, row in zip(ids, vals, strict=True):
         v = row[~np.isnan(row)]
         start = offset[uid] if offset else 0
-        rows.append(pd.DataFrame({"unique_id": uid, "ds": np.arange(start, start + len(v)),
-                                  "y": v}))
+        rows.append(
+            pd.DataFrame({"unique_id": uid, "ds": np.arange(start, start + len(v)), "y": v})
+        )
     return pd.concat(rows, ignore_index=True)
 
 
-def load_m4(group: str = "Daily", n_series: int | None = None, seed: int = 0
-            ) -> tuple[pd.DataFrame, pd.DataFrame, int, int]:
+def load_m4(
+    group: str = "Daily", n_series: int | None = None, seed: int = 0
+) -> tuple[pd.DataFrame, pd.DataFrame, int, int]:
     """Devuelve (train, test, horizonte, estacionalidad). ds entero (índice), como en el
     benchmark oficial: M4 no publica fechas reales confiables por serie."""
     out_tr, out_te = _out("m4", f"{group}_train"), _out("m4", f"{group}_test")
@@ -289,8 +310,12 @@ def load_m4(group: str = "Daily", n_series: int | None = None, seed: int = 0
     if n_series:
         ids = pd.Series(tr.unique_id.unique()).sample(n_series, random_state=seed)
         tr, te = tr[tr.unique_id.isin(ids)], te[te.unique_id.isin(ids)]
-    return tr.reset_index(drop=True), te.reset_index(drop=True), M4_HORIZON[group], \
-        M4_SEASONALITY[group]
+    return (
+        tr.reset_index(drop=True),
+        te.reset_index(drop=True),
+        M4_HORIZON[group],
+        M4_SEASONALITY[group],
+    )
 
 
 DATASETS = {

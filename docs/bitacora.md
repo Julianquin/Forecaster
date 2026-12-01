@@ -51,6 +51,34 @@ festivos; mejoras del modelo global (backlog P1); Walmart jerárquico; electrici
 
 ---
 
+## 2026-12-01 · Sesión 1 (cierre) — Catálogo con exógenas (en curso) y traspaso a GPU
+**Objetivo:** catálogo propio de modelos que usan exógenas (como statsforecast /
+mlforecast / neuralforecast, pero solo los que aceptan exógenas).
+
+**Decisiones del usuario:**
+- Redes neuronales con **PyTorch como extra opcional** `[neural]`.
+- Debe correr en **CPU o GPU**: el proyecto continúa en una laptop con **RTX 5090**
+  (Blackwell → PyTorch con CUDA ≥ 12.8: `make setup-gpu`). `compute.device: auto`.
+- Se detuvo la sesión a pedido del usuario; backlog completo en `docs/04_backlog.md`.
+
+**Hecho:**
+- `LocalEngine(exog=[...])` + `X_df`; modelos locales con `supports_exog`.
+- Familia A (`core/models/exog_stats.py`): AutoARIMAX, ARIMAX, ETSX, MSTLX,
+  CalendarRegression, CountGLM. ARIMAX con `lfilter` (16× más rápido, resultado idéntico).
+- Familia B: `core/regressors.py` (16 regresores) y `core/ml_direct.py` (estrategia directa
+  con exógenas históricas).
+- Familia C: `core/neural/` con 7 arquitecturas (MLP, NBEATSx, NHITS, TiDE, LSTM, GRU,
+  TSMixerx) y `core/device.py`. Solo prueba de humo (20 pasos).
+
+**Estado al cerrar:** 39 tests verdes, ruff limpio. El catálogo NO está integrado aún
+(registro, CLI `models`, tests por modelo, documento) → épica E1 del backlog.
+La evaluación completa de las 7 redes se interrumpió (sin resultados) → hacerla en la GPU.
+
+**Siguiente sesión (máquina GPU):** épica E0 (setup, copiar `data/raw`, `make ingest`,
+`make test`) → cerrar E1 → Favorita (E2).
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**

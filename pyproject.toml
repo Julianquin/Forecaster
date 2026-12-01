@@ -25,14 +25,16 @@ dependencies = [
 [project.optional-dependencies]
 # Motor Nixtla opcional: benchmark y modelos aún no implementados en el núcleo
 nixtla = ["statsforecast>=2.0", "mlforecast>=1.0", "hierarchicalforecast>=1.0"]
-neural = ["neuralforecast>=3.0"]          # trae torch (~2 GB); instalar solo si se usa
+neural = ["torch>=2.7"]                   # redes propias; GPU: ver `make setup-gpu`
+boost = ["xgboost>=2.0", "catboost>=1.2"]  # regresores opcionales (GPU con device=cuda)
+nixtla-neural = ["neuralforecast>=3.0"]   # solo benchmark contra Nixtla
 fast = ["numba>=0.59"]                    # acelera los bucles del núcleo si está disponible
 explain = ["shap>=0.45"]
 data = ["duckdb>=1.0", "py7zr>=0.21"]    # ingesta de datasets grandes (M5, Favorita) y .7z
 app = ["fastapi>=0.110", "uvicorn>=0.29", "streamlit>=1.35", "plotly>=5.20"]
 timegpt = ["nixtla>=0.6"]
 dev = ["pytest>=8", "ruff>=0.5"]
-all = ["forecaster[nixtla,explain,app,dev,data]"]
+all = ["forecaster[nixtla,explain,app,dev,data,neural,boost]"]
 
 [project.scripts]
 forecaster = "forecaster.cli:app"
@@ -54,3 +56,4 @@ addopts = "-q"
 [tool.ruff.lint.per-file-ignores]
 # SQL embebido (DuckDB) y tabla de documentación: partir líneas empeora la legibilidad
 "src/forecaster/data/loaders.py" = ["E501"]
+"src/forecaster/core/models/exog_stats.py" = ["E501"]  # tabla del docstring

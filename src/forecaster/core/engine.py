@@ -2,6 +2,11 @@
 
     eng = LocalEngine(models=[AutoETS(7), CrostonSBA()], freq="D", n_jobs=-1)
     fc  = eng.forecast(df, h=28, level=[80, 95], fitted=True)
+
+Con exógenas (modelos con `supports_exog=True`, p.ej. AutoARIMAX, ETSX):
+    eng = LocalEngine([AutoARIMAX(7), AutoETS(7)], exog=["promo", "festivo"])
+    fc  = eng.forecast(df, h=28, X_df=futuro)   # futuro: unique_id, ds, promo, festivo
+Los modelos sin soporte de exógenas las ignoran.
     cv  = eng.cross_validation(df, h=28, n_windows=3, step_size=28)
     ins = eng.forecast_fitted_values()
 
@@ -21,7 +26,7 @@ from forecaster.core.models.base import LocalModel
 from forecaster.core.utils import future_dates
 
 
-def _fit_predict_one(uid, ds, y, models, h, freq, levels, want_fitted, intervals):
+def _fit_predict_one(uid, ds, y, X, Xf, models, h, freq, levels, want_fitted, intervals):
     fut = future_dates(ds[-1], h, freq)
     fc = {"unique_id": np.repeat(uid, h), "ds": fut}
     ins = {"unique_id": np.repeat(uid, len(y)), "ds": ds, "y": y} if want_fitted else None
@@ -30,8 +35,12 @@ def _fit_predict_one(uid, ds, y, models, h, freq, levels, want_fitted, intervals
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                m.fit(y)
-                point = np.asarray(m.predict(h), dtype=float)
+                if X is not None and getattr(m, "supports_exog", False):
+                    m.fit(y, X)
+                    point = np.asarray(m.predict(h, Xf), dtype=float)
+                else:
+                    m.fit(y)
+                    point = np.asarray(m.predict(h), dtype=float)
         except Exception:  # serie degenerada: cae a la media
             point = np.full(h, float(np.mean(y)))
             m.fitted_ = np.full(len(y), np.nan)
@@ -56,7 +65,12 @@ def _fit_predict_one(uid, ds, y, models, h, freq, levels, want_fitted, intervals
 
 class LocalEngine:
     def __init__(
-        self, models: list[LocalModel], freq="D", n_jobs: int = 1, nonnegative: bool = False
+        self,
+        models: list[LocalModel],
+        freq="D",
+        n_jobs: int = 1,
+        nonnegative: bool = False,
+        exog: list[str] | None = None,
     ):
         aliases = [m.alias for m in models]
         if len(set(aliases)) != len(aliases):
@@ -65,21 +79,34 @@ class LocalEngine:
         self.freq = freq
         self.n_jobs = n_jobs
         self.nonnegative = nonnegative
+        self.exog = list(exog or [])
         self._fitted: pd.DataFrame | None = None
 
     # ------------------------------------------------------------------ helpers
-    @staticmethod
-    def _groups(df: pd.DataFrame):
+    def _groups(self, df: pd.DataFrame, X_df: pd.DataFrame | None, h: int):
         df = df.sort_values(["unique_id", "ds"])
+        fut = {}
+        if self.exog:
+            missing = [c for c in self.exog if c not in df.columns]
+            if missing:
+                raise ValueError(f"Faltan exógenas en df: {missing}")
+            if X_df is None:
+                raise ValueError(f"Se requiere X_df con las exógenas futuras {self.exog}")
+            for uid, g in X_df.sort_values(["unique_id", "ds"]).groupby("unique_id"):
+                fut[uid] = g[self.exog].to_numpy(dtype=float)[:h]
         for uid, g in df.groupby("unique_id", sort=True):
-            yield uid, g["ds"].to_numpy(), g["y"].to_numpy(dtype=float)
+            X = g[self.exog].to_numpy(dtype=float) if self.exog else None
+            Xf = fut.get(uid) if self.exog else None
+            if self.exog and (Xf is None or len(Xf) < h):
+                raise ValueError(f"X_df incompleto para {uid}: se requieren {h} filas")
+            yield uid, g["ds"].to_numpy(), g["y"].to_numpy(dtype=float), X, Xf
 
-    def _run(self, df, h, levels, fitted, intervals):
+    def _run(self, df, h, levels, fitted, intervals, X_df=None):
         jobs = (
             delayed(_fit_predict_one)(
-                uid, ds, y, self.models, h, self.freq, levels, fitted, intervals
+                uid, ds, y, X, Xf, self.models, h, self.freq, levels, fitted, intervals
             )
-            for uid, ds, y in self._groups(df)
+            for uid, ds, y, X, Xf in self._groups(df, X_df, h)
         )
         n_jobs = self.n_jobs if df["unique_id"].nunique() > 4 else 1
         results = Parallel(n_jobs=n_jobs)(jobs)
@@ -102,10 +129,13 @@ class LocalEngine:
         fitted: bool = False,
         intervals: str = "conformal",
         conformal_windows: int = 2,
+        X_df: pd.DataFrame | None = None,
     ) -> pd.DataFrame:
         levels = sorted(level) if level else None
         use_conformal = bool(levels) and intervals == "conformal"
-        fc, ins = self._run(df, h, levels, fitted, "residual" if not use_conformal else None)
+        fc, ins = self._run(
+            df, h, levels, fitted, "residual" if not use_conformal else None, X_df=X_df
+        )
         if use_conformal:
             cv = self.cross_validation(df, h=h, n_windows=conformal_windows, step_size=h)
             fc = apply_conformal(fc, conformal_scores(cv, h, levels))
@@ -143,7 +173,10 @@ class LocalEngine:
             train = pd.concat(parts_train)
             test = pd.concat(parts_test)
             cutoffs = train.groupby("unique_id")["ds"].max().rename("cutoff")
-            fc, _ = self._run(train, h, sorted(level) if level else None, False, "residual")
+            X_te = test[["unique_id", "ds", *self.exog]] if self.exog else None
+            fc, _ = self._run(
+                train, h, sorted(level) if level else None, False, "residual", X_df=X_te
+            )
             # alinear por posición (sirve también para timestamps irregulares)
             fc["_k"] = fc.groupby("unique_id").cumcount()
             test = test[["unique_id", "ds", "y"]].copy()

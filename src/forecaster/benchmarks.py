@@ -25,30 +25,41 @@ def _save(df: pd.DataFrame, name: str) -> str:
     return str(p)
 
 
-def m4_scores(fc: pd.DataFrame, test: pd.DataFrame, train: pd.DataFrame, models: list[str],
-              m: int) -> pd.DataFrame:
+def m4_scores(
+    fc: pd.DataFrame, test: pd.DataFrame, train: pd.DataFrame, models: list[str], m: int
+) -> pd.DataFrame:
     merged = test.merge(fc, on=["unique_id", "ds"], how="left")
     rows = []
     for uid, g in merged.groupby("unique_id"):
         ytr = train.loc[train.unique_id == uid, "y"].to_numpy()
         for mdl in models:
-            rows.append({"unique_id": uid, "model": mdl,
-                         "smape": smape(g.y.to_numpy(), g[mdl].to_numpy()),
-                         "mase": mase(g.y.to_numpy(), g[mdl].to_numpy(), ytr, max(m, 1))})
+            rows.append(
+                {
+                    "unique_id": uid,
+                    "model": mdl,
+                    "smape": smape(g.y.to_numpy(), g[mdl].to_numpy()),
+                    "mase": mase(g.y.to_numpy(), g[mdl].to_numpy(), ytr, max(m, 1)),
+                }
+            )
     return pd.DataFrame(rows)
 
 
-def run_m4(group: str = "Hourly", n_series: int | None = None,
-           models=("Naive", "SeasonalNaive", "Theta", "AutoETS"), engines=None,
-           seed: int = 0) -> pd.DataFrame:
+def run_m4(
+    group: str = "Hourly",
+    n_series: int | None = None,
+    models=("Naive", "SeasonalNaive", "Theta", "AutoETS"),
+    engines=None,
+    seed: int = 0,
+) -> pd.DataFrame:
     from forecaster.data.loaders import load_m4
 
     train, test, h, m = load_m4(group, n_series=n_series, seed=seed)
     engines = engines or (["native", "nixtla"] if nixtla_available() else ["native"])
     tables = []
     for eng_name in engines:
-        eng = get_local_engine(list(models), freq=1, season_length=m, engine=eng_name,
-                               nonnegative=False)
+        eng = get_local_engine(
+            list(models), freq=1, season_length=m, engine=eng_name, nonnegative=False
+        )
         t = time.time()
         fc = eng.forecast(train, h=h)
         secs = time.time() - t
@@ -66,20 +77,22 @@ def summarize(res: pd.DataFrame) -> pd.DataFrame:
     return piv.round(3).sort_values(("smape", piv["smape"].columns[0]))
 
 
-
-
 # ============================================================================ M5
 def _rmsse(y, f, y_train):
     """RMSSE (métrica oficial M5): escala = MSE del naive de 1 paso desde la primera venta."""
     nz = np.flatnonzero(y_train)
-    ytr = y_train[nz[0]:] if len(nz) else y_train
+    ytr = y_train[nz[0] :] if len(nz) else y_train
     scale = np.mean(np.diff(ytr) ** 2) if len(ytr) > 1 else np.nan
     return float(np.sqrt(np.mean((y - f) ** 2) / scale)) if scale else np.nan
 
 
-def run_m5(stores=("CA_1",), start: str = "2014-01-01", h: int = 28,
-           local_models=("SeasonalNaive", "WindowAverage", "CrostonSBA", "TSB", "AutoETS"),
-           use_ml: bool = True) -> dict:
+def run_m5(
+    stores=("CA_1",),
+    start: str = "2014-01-01",
+    h: int = 28,
+    local_models=("SeasonalNaive", "WindowAverage", "CrostonSBA", "TSB", "AutoETS"),
+    use_ml: bool = True,
+) -> dict:
     """Holdout oficial de M5 (últimos 28 días: 2016-04-25 -> 2016-05-22).
 
     Métricas: WAPE agregado (sum|e| / sum y sobre todas las series, robusto con ceros),
@@ -109,9 +122,14 @@ def run_m5(stores=("CA_1",), start: str = "2014-01-01", h: int = 28,
         tr, ref = add_price_index(train)
         te, _ = add_price_index(test, ref)
         exog = ["price_index", "snap", "event"]
-        ml = GlobalMLForecaster(lags=(1, 7, 14, 28), rolling_windows=(7, 28),
-                                date_features=("dayofweek", "month", "day"), exog=exog,
-                                static=["dept"], alias="LightGBM")
+        ml = GlobalMLForecaster(
+            lags=(1, 7, 14, 28),
+            rolling_windows=(7, 28),
+            date_features=("dayofweek", "month", "day"),
+            exog=exog,
+            static=["dept"],
+            alias="LightGBM",
+        )
         ml.fit(tr)
         fcs.append(ml.predict(h, X_df=te[["unique_id", "ds"] + exog]))
         times["LightGBM"] = round(time.time() - t, 1)
@@ -123,8 +141,13 @@ def run_m5(stores=("CA_1",), start: str = "2014-01-01", h: int = 28,
     rows = []
     for mdl in models:
         e = m[mdl] - m["y"]
-        rows.append({"model": mdl, "wape_global": e.abs().sum() / m.y.sum() * 100,
-                     "bias_%": e.sum() / m.y.sum() * 100})
+        rows.append(
+            {
+                "model": mdl,
+                "wape_global": e.abs().sum() / m.y.sum() * 100,
+                "bias_%": e.sum() / m.y.sum() * 100,
+            }
+        )
     board = pd.DataFrame(rows).set_index("model")
     ytr = {u: g.y.to_numpy() for u, g in train.groupby("unique_id")}
     rm = []
@@ -134,5 +157,11 @@ def run_m5(stores=("CA_1",), start: str = "2014-01-01", h: int = 28,
     board["rmsse_mean"] = pd.DataFrame(rm, columns=["model", "r"]).groupby("model").r.mean()
     board = board.sort_values("wape_global").round(3)
     _save(board.assign(stores=",".join(stores), n_series=len(ok)), "m5")
-    return {"board": board, "classes": classes.demand_class.value_counts(), "times": times,
-            "n_series": len(ok), "forecast": fc, "test": test}
+    return {
+        "board": board,
+        "classes": classes.demand_class.value_counts(),
+        "times": times,
+        "n_series": len(ok),
+        "forecast": fc,
+        "test": test,
+    }

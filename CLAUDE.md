@@ -45,11 +45,14 @@ make dashboard    # :8501                    | make api         # :8000/docs
 ```
 
 ## Estado actual (actualizar al cerrar sesión)
-- **Fase 1 (MVP técnico) completa** sobre datos sintéticos: 12 casos de uso + 4 de
-  explicabilidad, CLI, API, dashboard. 36 tests verdes (incluye test que prohíbe importar Nixtla fuera del adaptador), ruff limpio.
-- Núcleo propio ≈ Nixtla en precisión (AutoETS WAPE 56.09 vs 55.98) — `docs/06_experimentos.md`.
-- Datasets públicos ingeridos (M5, Favorita, Walmart 2014, Electricidad, M4) → `data/interim/`
-  con `forecaster.data.loaders` (DuckDB). Data cards en `docs/datasets/`.
-- M4: paridad con Nixtla, 2–6× más rápido (EXP-003). M5 CA_1: AutoETS gana a LightGBM (EXP-004).
-- **Siguiente:** Favorita (más cercano a Colombia) y mejoras del modelo global (backlog P1).
-- Última sesión: ver final de `docs/bitacora.md`.
+- Fase 1 completa (12 casos de uso, CLI/API/dashboard). Datasets públicos ingeridos
+  (`forecaster.data.loaders`, data cards en `docs/datasets/`). M4: paridad con Nixtla,
+  2–6× más rápido (EXP-003). M5 CA_1: AutoETS gana a LightGBM (EXP-004).
+- **En curso: catálogo de modelos con exógenas** (épica E1 del backlog). Código de las
+  familias A (`core/models/exog_stats.py`), B (`core/regressors.py`, `core/ml_direct.py`) y
+  C (`core/neural/`, PyTorch CPU/GPU) escrito y probado a mano; falta integrarlo y evaluarlo.
+- **Cómputo:** `compute.device: auto` (env `FORECASTER_DEVICE`). Máquina principal desde la
+  sesión 2: laptop con RTX 5090 → `make setup-gpu` (CUDA 12.8).
+- **Datos:** `data/raw/DATA FORECAST/` (12 GB) NO está en git: copiarlo a mano y correr
+  `make ingest`.
+- **Siguiente:** épica E0 (traspaso a GPU) → E1 → Favorita. Backlog: `docs/04_backlog.md`.

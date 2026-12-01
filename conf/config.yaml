@@ -29,6 +29,10 @@ calendar_features:        # features de calendario colombiano
   quincena_window: 2
   prima: true             # junio y diciembre (prima de servicios)
 
+compute:
+  device: auto            # auto (GPU si hay) | cpu | cuda | mps ; env FORECASTER_DEVICE
+  precision: "32"         # "bf16" = precisión mixta en GPU
+
 engine: native            # native (núcleo propio) | nixtla (requiere extra [nixtla])
 
 forecast:
