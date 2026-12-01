@@ -74,6 +74,8 @@ mlforecast / neuralforecast, pero solo los que aceptan exógenas).
 (registro, CLI `models`, tests por modelo, documento) → épica E1 del backlog.
 La evaluación completa de las 7 redes se interrumpió (sin resultados) → hacerla en la GPU.
 
+**Repo remoto:** `git@github.com:Julianquin/Forecaster.git` (privado), rama `main`.
+
 **Siguiente sesión (máquina GPU):** épica E0 (setup, copiar `data/raw`, `make ingest`,
 `make test`) → cerrar E1 → Favorita (E2).
 
