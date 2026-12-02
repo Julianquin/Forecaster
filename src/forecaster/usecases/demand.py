@@ -38,10 +38,14 @@ def run_demand_pipeline(
     static=("item", "store"),
     metric: str = "wape",
     engine: str = "native",
+    ml_lags=(1, 7, 14, 28),
+    ml_model=None,
 ) -> dict:
     """df: histórico largo (unique_id, ds, y [+ exógenas]). X_future: exógenas futuras (h pasos).
 
     Si X_future es None el modelo ML se entrena solo con calendario+rezagos.
+    `ml_lags`: incluir 364 captura el mismo periodo del año anterior (temporadas como la
+    escolar). `ml_model`: regresor del catálogo, p.ej. make_regressor("lgbm_tweedie").
     """
     df, price_ref = prepare_retail(df)
     classes = classify_demand(df)
@@ -70,7 +74,9 @@ def run_demand_pipeline(
             else [c for c in ("festivo", "puente", "quincena", "prima") if c in df.columns]
         )
         st = [c for c in static if c in df.columns]
-        ml = GlobalMLForecaster(exog=exog, static=st, alias="LightGBM")
+        ml = GlobalMLForecaster(
+            model=ml_model, lags=ml_lags, exog=exog, static=st, alias="LightGBM"
+        )
         if X_future is not None:
             X_future = X_future.copy()
             if price_ref is not None and "price" in X_future:
@@ -92,6 +98,10 @@ def run_demand_pipeline(
     final = []
     for uid, g in fc.groupby("unique_id"):
         m = best.get(uid)
+        if m is None:  # sin métrica (p.ej. cero ventas en el backtest): respaldo por clase
+            prefs = ["CrostonSBA", "TSB"] if uid in inter_ids else ["AutoETS", "WindowAverage"]
+            m = next(c for c in [*prefs, "SeasonalNaive"] if c in g.columns)
+            best[uid] = m
         cols = {m: "forecast"} | {
             c: c.replace(m, "forecast") for c in g.columns if c.startswith(f"{m}-")
         }

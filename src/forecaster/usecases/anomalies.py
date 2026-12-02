@@ -238,3 +238,40 @@ def tune_level(
         sc = score_detection(pred, df)
         rows.append({"level": lv, "alerts": sc["tp"] + sc["fp"], **sc})
     return pd.DataFrame(rows)
+
+
+def retail_alerts(
+    df: pd.DataFrame,
+    cfg: AnomalyConfig | None = None,
+    since: pd.Timestamp | None = None,
+    explain_cols=("promo", "quincena", "festivo", "puente", "prima"),
+    min_expected_zero: float = 5.0,
+) -> pd.DataFrame:
+    """Alertas para el cliente (lo que se muestra en el portal), no el detector crudo.
+
+    1. Desvíos fuera del intervalo del modelo local que NO explica el calendario ni una
+       promoción ese día (un pico en quincena no es noticia para el cliente).
+    2. Venta en cero en un producto que normalmente vende (esperado >= `min_expected_zero`):
+       posible quiebre de stock o falla del punto de venta, aunque caiga dentro del intervalo.
+    Devuelve: unique_id, ds, y, expected, kind (pico | caida | cero), reason.
+    """
+    cfg = cfg or AnomalyConfig()
+    res = detect_local(df, cfg)
+    cols = [c for c in explain_cols if c in df.columns]
+    res = res.merge(df[["unique_id", "ds", *cols]], on=["unique_id", "ds"], how="left")
+    explained = res[cols].fillna(0).sum(axis=1) > 0 if cols else False
+    dev = res["anomaly"] & ~explained
+    zero = (res["y"] == 0) & (res["expected"] >= min_expected_zero)
+    out = res[dev | zero].copy()
+    out["kind"] = np.where(
+        out["y"] == 0, "cero", np.where(out["y"] > out["expected"], "pico", "caida")
+    )
+    reasons = {
+        "cero": "Venta en cero en un producto de alta rotación: posible quiebre o falla del POS",
+        "pico": "Venta muy por encima de lo esperado sin promoción ni fecha especial",
+        "caida": "Venta muy por debajo de lo esperado sin causa de calendario",
+    }
+    out["reason"] = out["kind"].map(reasons)
+    if since is not None:
+        out = out[out["ds"] > since]
+    return out[["unique_id", "ds", "y", "expected", "kind", "reason"]].reset_index(drop=True)

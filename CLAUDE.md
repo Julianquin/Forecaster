@@ -55,4 +55,8 @@ make dashboard    # :8501                    | make api         # :8000/docs
   sesión 2: laptop con RTX 5090 → `make setup-gpu` (CUDA 12.8).
 - **Datos:** `data/raw/DATA FORECAST/` (12 GB) NO está en git: copiarlo a mano y correr
   `make ingest`.
-- **Siguiente:** épica E0 (traspaso a GPU) → E1 → Favorita. Backlog: `docs/04_backlog.md`.
+- **Portal del cliente (prototipo)** con ventas reales de Favorita: `app/prototype/` +
+  `scripts/build_client_demo.py`; artifact https://claude.ai/artifact/Ft4YMC1qwRT6H2WqSWygRr
+  (`docs/08_experiencia_cliente.md`). Base del modelo global: LightGBM Tweedie + rezago 364 (EXP-005).
+- **Siguiente:** validar el portal con compradores → E1 (catálogo) → escalar Favorita.
+  E0 (traspaso a GPU) cuando el usuario cambie de máquina. Backlog: `docs/04_backlog.md`.

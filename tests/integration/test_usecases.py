@@ -84,3 +84,26 @@ def test_bounded_respects_limits(seasonal_series):
     fc = forecast_bounded(df, h=H, lower=0, upper=100)
     vals = fc.drop(columns=["unique_id", "ds"]).to_numpy()
     assert (vals >= 0).all() and (vals <= 100).all()
+
+
+def test_retail_alerts_filter_explained_and_flag_zero(retail):
+    from forecaster.usecases.anomalies import AnomalyConfig, retail_alerts
+
+    s = retail[retail.unique_id == "andina/medellin/arroz_1kg"].copy()
+    s.loc[s.index[-10], "y"] = 0.0  # quiebre simulado en un producto de alta rotación
+    s.loc[s.index[-20], "y"] *= 6  # pico en día con quincena => debe filtrarse
+    s.loc[s.index[-20], "quincena"] = 1
+    al = retail_alerts(s, AnomalyConfig(level=99.9), min_expected_zero=5)
+    assert s.ds.iloc[-10] in set(al.loc[al.kind == "cero", "ds"])
+    assert s.ds.iloc[-20] not in set(al.ds)
+
+
+def test_demand_pipeline_fallback_when_no_metric(split):
+    from forecaster.usecases.demand import run_demand_pipeline
+
+    hist, fut = split
+    uid = hist.unique_id.iloc[0]
+    hist = hist.copy()
+    hist.loc[(hist.unique_id == uid) & (hist.ds > hist.ds.max() - pd.Timedelta(days=60)), "y"] = 0
+    res = run_demand_pipeline(hist, h=H, n_windows=1, X_future=fut.drop(columns="y"))
+    assert res["forecast"].loc[res["forecast"].unique_id == uid, "model"].notna().all()

@@ -90,3 +90,35 @@ Tiempo: locales 429 s (5 modelos × 3.047 series), LightGBM 63 s.
     todas las tiendas, ensambles). Las tareas están en el backlog P1; no se iteró más en esta sesión.
   - Todos los modelos quedan con sesgo negativo (subpronóstico), salvo LightGBM L2:
     importante para retail porque subpronosticar causa quiebres de stock.
+
+## EXP-005 · 2026-12-02 · Favorita (ventas reales): modelo base del portal
+- **Datos:** Favorita, 6 tiendas × 12 familias (72 series), historia desde 2015-06.
+  Hoy = 2017-07-30, h = 16 (31-jul → 15-ago). Exógenas: % de la familia en promoción,
+  promos en la tienda, festivo nacional, quincena.
+- **Comando:** `.venv/bin/python scripts/build_client_demo.py`
+
+Modelo global solo (WAPE sobre las 2 semanas reales, 72 series):
+
+| Variante | WAPE | Sesgo |
+|---|---|---|
+| LightGBM L2, rezagos 1/7/14/28 | 15.5 | +8.8% |
+| + rezago 364 (mismo día del año anterior) | 14.2 | +8.7% |
+| **+ rezago 364 + Tweedie (base elegida)** | **13.4** | +7.9% |
+| XGBoost Tweedie (mismas features) | 13.2 | +7.9% |
+| XGBoost L2 | 14.4 | +9.9% |
+
+Pipeline completo (mejor modelo por serie): 2 semanas reales WAPE **13.9** vs 18.8 del
+promedio de 4 semanas (método típico del cliente). Validación honesta en la quincena previa
+(15–30 jul, mismo procedimiento): **9.1 vs 19.5**, sesgo −1.7%, cobertura del 80% = 78%.
+
+- **Conclusiones:**
+  - El rezago anual y Tweedie mejoran claramente al modelo global → nuevas opciones
+    `ml_lags`/`ml_model` en `run_demand_pipeline`.
+  - XGBoost no mejora de forma significativa a LightGBM (0.2 pp en una ventana) y es 4× más
+    lento en CPU → **se mantiene LightGBM como base** (decisión del usuario: solo cambiar si
+    mejora). Reevaluar XGBoost en GPU (RTX 5090) con más ventanas.
+  - El backtest usado para elegir modelo es optimista (9.0 vs 21.8): reportar al cliente
+    siempre una validación fuera de muestra.
+  - Útiles escolares Quito Norte: 6.300 reales vs < 1.000 previstas (campaña con 98% de la
+    familia en promo, sin precedente). Límite conocido: efectos de promoción fuera del rango
+    histórico.

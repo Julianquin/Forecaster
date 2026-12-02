@@ -81,6 +81,27 @@ La evaluación completa de las 7 redes se interrumpió (sin resultados) → hace
 
 ---
 
+## 2026-12-02 · Sesión 2 — Portal del cliente con datos reales (Favorita)
+**Objetivo:** ver cómo sería lo que el cliente ve y hace.
+
+**Decisiones del usuario:** usar Favorita (ventas reales), no sintéticos; LightGBM sigue como
+base salvo que XGBoost mejore (no mejoró de forma significativa: 13.2 vs 13.4).
+Se sigue en esta máquina; los datos ya están en Drive para la máquina con GPU.
+
+**Hecho:**
+- Prototipo del portal (6 pantallas) publicado como artifact privado:
+  https://claude.ai/artifact/Ft4YMC1qwRT6H2WqSWygRr — fuente en `app/prototype/`,
+  datos con `scripts/build_client_demo.py`. Ver `docs/08_experiencia_cliente.md`.
+- `retail_alerts` (alertas sin ruido de quincena/promo + venta en cero), respaldo de modelo
+  en el pipeline cuando una serie no tiene métrica, `ml_lags`/`ml_model`, `xgboost_tweedie`.
+- EXP-005: rezago 364 + Tweedie bajan WAPE 15.5 → 13.4; validación honesta 9.1 vs 19.5.
+- 41 tests verdes.
+
+**Siguiente:** validar el portal con compradores reales (E6), cerrar catálogo E1, escalar
+Favorita (E2).
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**

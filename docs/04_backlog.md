@@ -63,7 +63,7 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | [x] | Ingesta de M5, Favorita, Walmart 2014, Electricidad y M4 → `data/interim` (DuckDB) | — | ADR 0005, data cards en `docs/datasets/` |
 | [x] | Benchmark M4 Hourly/Weekly/Daily: paridad con Nixtla, 2–6× más rápido | — | EXP-003 |
 | [x] | Benchmark M5 CA_1 (holdout oficial): AutoETS 72.2 WAPE > LightGBM 73.4 | — | EXP-004 |
-| [ ] | **Favorita** (el más cercano a Colombia): demanda tienda×familia con `promo_share`, petróleo, festivos; promociones; tráfico (`transactions`) | M | P0 |
+| [~] | **Favorita**: demanda tienda×familia con promociones, festivos y quincena — hecho para 72 series (EXP-005); falta escalar a las 1.729 series, petróleo y tráfico (`transactions`) | M | P0 |
 | [ ] | Favorita: terremoto 2016-04-16 como anomalía real para el detector | S | |
 | [ ] | Walmart 2014: jerárquico tienda→depto; señales (clima, CPI, combustible); efecto de markdowns | M | |
 | [ ] | Electricidad: anomalías online sobre cortes reales; escalado a 370 series × 26k horas | M | |
@@ -76,6 +76,10 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 
 | Estado | Tarea | Esf. | Origen |
 |---|---|---|---|
+| [x] | Rezago anual (364) + Tweedie configurables en el pipeline (`ml_lags`, `ml_model`) | — | EXP-005 |
+| [ ] | Validación fuera de muestra del procedimiento completo (no solo backtest de selección) como métrica estándar de reportes | S | EXP-005 |
+| [ ] | Efecto de promociones fuera del rango histórico (campañas grandes): features de intensidad y alerta de extrapolación | M | EXP-005 |
+| [ ] | XGBoost Tweedie vs LightGBM en GPU con varias ventanas (hoy empate, 4× más lento en CPU) | S | EXP-005 |
 | [ ] | Objetivo Tweedie configurable en el pipeline de demanda (ganó a L2 en M5) | S | EXP-004 |
 | [ ] | Más features del modelo global: desviación móvil, momentum de precio, días desde la última venta; entrenar multi-tienda | M | EXP-004 |
 | [ ] | Ensamble AutoETS + ML (promedio o por clase de demanda) | S | EXP-004 |
@@ -91,6 +95,11 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 
 | Estado | Tarea | Esf. |
 |---|---|---|
+| [x] | Prototipo del portal del cliente con ventas reales de Favorita (6 pantallas) — `docs/08_experiencia_cliente.md` | — |
+| [ ] | Validar el recorrido del portal con 3–5 compradores reales antes de construir la app | M |
+| [ ] | App real del portal conectada a la API (login, carga de archivos, jobs, historial de pedidos) | L |
+| [ ] | Exportar pedido sugerido a Excel / ERP; comparar pedido vs venta real | M |
+| [ ] | Simulador de precios en el portal cuando el cliente tenga precios (M5 o cliente real) | S |
 | [ ] | Reporte automático de piloto (HTML/PDF): leaderboard, gráficos, ahorro estimado vs método del cliente | M |
 | [ ] | Selector de modelos del catálogo en el pipeline de demanda (`run_demand_pipeline(models=...)`) | S |
 | [ ] | Persistir modelos entrenados (`models/`) con versión, config y hash de datos | M |

@@ -110,6 +110,11 @@ REGRESSORS = {
         False,
     ),
     "xgboost": (lambda d, **k: _xgb(d, **k), "XGBoost (extra [boost])", True),
+    "xgboost_tweedie": (
+        lambda d, **k: _xgb(d, objective="reg:tweedie", tweedie_variance_power=1.1, **k),
+        "XGBoost Tweedie: demanda con ceros (GPU con device=cuda)",
+        True,
+    ),
     "catboost": (lambda d, **k: _cat(d, **k), "CatBoost (extra [boost])", True),
     "hist_gb": (lambda d, **k: _sk("hist_gb", **k), "HistGradientBoosting (sklearn)", False),
     "random_forest": (lambda d, **k: _sk("random_forest", **k), "Random Forest", False),
