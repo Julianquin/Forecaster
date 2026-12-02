@@ -77,12 +77,13 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | Estado | Tarea | Esf. | Origen |
 |---|---|---|---|
 | [x] | Rezago anual (364) + Tweedie configurables en el pipeline (`ml_lags`, `ml_model`) | — | EXP-005 |
-| [ ] | Validación fuera de muestra del procedimiento completo (no solo backtest de selección) como métrica estándar de reportes | S | EXP-005 |
+| [~] | Validación fuera de muestra del procedimiento completo como métrica estándar — hecha en el generador del portal; falta función de librería (`honest_validation`) | S | EXP-005 |
 | [ ] | Efecto de promociones fuera del rango histórico (campañas grandes): features de intensidad y alerta de extrapolación | M | EXP-005 |
 | [x] | Pronósticos planos: `selection="global"` por defecto (planos 11.8% → 0.9%, WAPE 15.9 → 15.6) | — | EXP-007 |
 | [ ] | XGBoost como ensamble con LightGBM (S4) en GPU: hoy empate (0.1 pp) y 4× más lento en CPU | S | EXP-005, EXP-007 |
-| [ ] | Objetivo Tweedie configurable en el pipeline de demanda (ganó a L2 en M5) | S | EXP-004 |
-| [ ] | Más features del modelo global: desviación móvil, momentum de precio, días desde la última venta; entrenar multi-tienda | M | EXP-004 |
+| [x] | Objetivo Tweedie configurable en el pipeline de demanda (`ml_model`) | — | EXP-004 |
+| [x] | Features del modelo global: volatilidad, días sin venta, momentum de precio — evaluadas, no mejoran > 0.1 pp; quedan opcionales | — | EXP-008 |
+| [ ] | Entrenar el modelo global multi-tienda / con más series (M5 completo, Favorita 1.729 series) y medir | M | EXP-004 |
 | [ ] | Ensamble AutoETS + ML (promedio o por clase de demanda) | S | EXP-004 |
 | [ ] | ETS multiplicativo (error/estacionalidad) en AutoETS | M | EXP-003 |
 | [ ] | Doble estacionalidad para series horarias (SeasonalNaive gana en M4 Hourly) | M | EXP-003 |
@@ -116,7 +117,7 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 
 | Estado | Tarea | Esf. |
 |---|---|---|
-| [ ] | CI en GitHub Actions corriendo de verdad (hoy solo existe el workflow) | S |
+| [x] | CI: simulado en entorno limpio (OK); workflow con matriz pandas 2/3, caché y concurrencia — verificar la primera corrida en la pestaña Actions de GitHub | — |
 | [ ] | Construir y probar la imagen Docker (CPU) y una variante GPU (base `nvidia/cuda`) | M |
 | [ ] | Monitoreo: drift de datos, degradación del WAPE, reentrenamiento programado | L |
 | [ ] | Despliegue cloud con región cercana a Colombia y opción on-premise | L |

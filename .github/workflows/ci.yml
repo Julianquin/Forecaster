@@ -4,14 +4,26 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # el desarrollo local usa pandas 2.x; una instalación nueva trae pandas 3.x
+        pandas: ["pandas>=2.1,<3", "pandas>=3"]
+    name: tests (${{ matrix.pandas }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[app,explain,dev]" httpx
-      - run: ruff check src app tests
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[app,explain,dev]" httpx "${{ matrix.pandas }}"
+      - run: ruff check src app tests scripts
       - run: pytest

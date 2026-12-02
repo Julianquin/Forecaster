@@ -181,3 +181,30 @@ Promedio de las 6 corridas:
   problema de modelo sino de adaptación → bandas conformales adaptativas (backlog E3).
 - "Planos" se mide como CV del pronóstico < 2%; en series muy estables (Walmart) es un umbral
   estricto.
+
+## EXP-008 · 2026-12-03 · Nuevas features del modelo global
+- **Features (opcionales en `GlobalMLForecaster`):** `rolling_stds` (volatilidad reciente),
+  `days_since_sale` (periodos desde la última venta, topado en `memory`) y
+  `add_price_momentum` (cambio de precio vs hace 7 periodos, sobre el plan de precios).
+  Sin fuga: usan ventas hasta t-1; tests de consistencia entrenamiento = predicción
+  (`tests/unit/test_ml_features.py`; se detectó y corrigió un desfase de 1 en días sin venta).
+- **Protocolo:** EXP-007 (3 fuentes × 2 periodos fuera de muestra), solo modelo global.
+  Comando: `.venv/bin/python scripts/exp_features.py` → `reports/benchmarks/exp008_features.csv`.
+
+| Variante | Favorita ant. | Favorita hor. | M5 ant. | M5 hor. | Walmart ant. | Walmart hor. | Δ medio | Mejora en |
+|---|---|---|---|---|---|---|---|---|
+| base | 8.66 | 13.38 | 30.46 | 30.07 | 5.59 | 5.31 | — | — |
+| +volatilidad | 8.77 | 13.01 | 30.16 | 30.35 | 5.36 | 5.24 | −0.10 | 4/6 |
+| +días sin venta | 8.71 | 13.81 | 30.50 | 30.10 | 5.65 | 5.59 | +0.15 | 0/6 |
+| +ambas | 8.79 | 13.65 | 30.15 | 30.18 | 5.49 | 5.28 | +0.01 | 3/6 |
+| +momentum precio | — | — | 30.80 | 30.02 | — | — | +0.14 | 1/2 |
+
+- **Decisión:** no se cambia la configuración por defecto (mejoras ≤ 0.1 pp, dentro del ruido;
+  misma regla que XGBoost). Las features quedan como opciones para clientes con quiebres
+  frecuentes o cambios de precio más fuertes que los de estos datasets.
+
+## CI · 2026-12-03 · Simulación de GitHub Actions
+- Clon limpio + entorno nuevo con solo las dependencias declaradas: ruff OK, tests OK
+  (3 saltados: cargadores sin datos). Una instalación nueva trae **pandas 3.1** (desarrollo
+  local: 2.3) → workflow con matriz `pandas<3` / `pandas>=3`, caché de pip y cancelación de
+  corridas viejas. Corregido un aviso de pandas 4 (`.all(1)` → `.all(axis=1)`).

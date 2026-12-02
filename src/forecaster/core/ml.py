@@ -53,9 +53,16 @@ class GlobalMLForecaster:
         nonnegative: bool = True,
         alias: str | None = None,
         monotone: dict | None = None,
+        rolling_stds=(),
+        days_since_sale: bool = False,
     ):
         """`monotone`: restricciones de negocio por feature, p.ej. {"price_index": -1}
-        (más precio nunca sube la demanda). Solo para regresores LightGBM/XGBoost."""
+        (más precio nunca sube la demanda). Solo para regresores LightGBM/XGBoost.
+        `rolling_stds`: ventanas de desviación estándar móvil (volatilidad reciente).
+        `days_since_sale`: periodos desde la última venta > 0 (quiebres, intermitencia),
+        topado en `memory`. Ambas usan solo ventas hasta t-1 (sin fuga)."""
+        self.rolling_stds = sorted(rolling_stds)
+        self.days_since_sale = days_since_sale
         self.monotone = dict(monotone or {})
         self.model = model if model is not None else default_regressor()
         self.freq = freq
@@ -67,7 +74,7 @@ class GlobalMLForecaster:
         self.scaling = scaling
         self.nonnegative = nonnegative
         self.alias = alias or type(self.model).__name__
-        self.memory = max(self.lags + self.rolling_windows)
+        self.memory = max(self.lags + self.rolling_windows + list(self.rolling_stds))
 
     # ------------------------------------------------------------------ features
     @property
@@ -75,6 +82,8 @@ class GlobalMLForecaster:
         return (
             [f"lag{lag}" for lag in self.lags]
             + [f"rolling_mean_{w}" for w in self.rolling_windows]
+            + [f"rolling_std_{w}" for w in self.rolling_stds]
+            + (["days_since_sale"] if self.days_since_sale else [])
             + self.date_features
             + self.exog
             + self.static
@@ -109,13 +118,25 @@ class GlobalMLForecaster:
             feats[f"rolling_mean_{w}"] = lag1.groupby(df["unique_id"]).transform(
                 lambda s, w=w: s.rolling(w, min_periods=w).mean()
             )
+        for w in self.rolling_stds:
+            feats[f"rolling_std_{w}"] = lag1.groupby(df["unique_id"]).transform(
+                lambda s, w=w: s.rolling(w, min_periods=w).std()
+            )
+        if self.days_since_sale:
+            pos = df.groupby("unique_id").cumcount().astype(float)
+            last = (pos - 1).where(lag1 > 0).groupby(df["unique_id"]).ffill()  # día de la venta
+            feats["days_since_sale"] = (
+                (pos - 1 - last).fillna(self.memory).clip(upper=self.memory).to_numpy()
+            )
         feats.update(self._date_feats(df["ds"]))
         X = pd.DataFrame(feats)
         for c in self.exog + self.static:
             X[c] = df[c].to_numpy()
         X = self._encode_static(X)
         mask = (
-            X[[f"lag{self.lags[-1]}"] + [f"rolling_mean_{self.rolling_windows[-1]}"]].notna().all(1)
+            X[[f"lag{self.lags[-1]}"] + [f"rolling_mean_{self.rolling_windows[-1]}"]]
+            .notna()
+            .all(axis=1)
         )
         return (
             X[mask].reset_index(drop=True),
@@ -176,6 +197,13 @@ class GlobalMLForecaster:
             feats = {f"lag{lag}": hist[:, -lag] for lag in self.lags}
             for w in self.rolling_windows:
                 feats[f"rolling_mean_{w}"] = np.nanmean(hist[:, -w:], axis=1)
+            for w in self.rolling_stds:
+                feats[f"rolling_std_{w}"] = np.nanstd(hist[:, -w:], axis=1, ddof=1)
+            if self.days_since_sale:
+                pos_sale = hist[:, ::-1] > 0
+                feats["days_since_sale"] = np.where(
+                    pos_sale.any(axis=1), pos_sale.argmax(axis=1), self.memory
+                ).astype(float)
             feats.update(self._date_feats(ds_k))
             Xk = pd.DataFrame(feats)
             if self.exog:

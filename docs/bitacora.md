@@ -141,6 +141,23 @@ guion de entrevista, E1.
 
 ---
 
+## 2026-12-03 · Sesión 3 — Precisión (features) + CI
+**Pedido del usuario:** adelantar "precisión + CI" del backlog. **Nueva regla:** el usuario
+hace sus propios commits y push; Claude deja los cambios y el mensaje de commit.
+
+**Hecho:**
+- Features opcionales del modelo global (volatilidad, días sin venta, momentum de precio) con
+  tests de consistencia; EXP-008: ninguna mejora > 0.1 pp → no se adoptan por defecto.
+- CI simulado en entorno limpio: OK con pandas 3.1; workflow con matriz pandas 2/3.
+- Backlog depurado (Tweedie configurable y CI marcados).
+
+**Pendiente del usuario:** commit + push; revisar la primera corrida en GitHub → Actions.
+
+**Siguiente:** bandas adaptativas (Favorita agosto 71%), modelo global con más series,
+salida comercial (reporte de piloto, guion de entrevista).
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**

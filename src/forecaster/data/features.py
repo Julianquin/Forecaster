@@ -46,3 +46,16 @@ def add_store_promo_share(df: pd.DataFrame, store_col: str = "store") -> pd.Data
 def retail_exog(df: pd.DataFrame) -> list[str]:
     cols = ["price_index", "promo", "store_promo_share"] + CALENDAR_EXOG
     return [c for c in cols if c in df.columns]
+
+
+def add_price_momentum(df: pd.DataFrame, col: str = "price_index", lags=(7,)) -> pd.DataFrame:
+    """Cambio relativo del precio frente a hace k periodos: `{col}_chg{k}` = p_t / p_{t-k} - 1.
+
+    Se calcula sobre la serie de precios PLANEADA (historia + futuro), así que es una exógena
+    conocida a futuro. Captura "acaba de bajar/subir el precio" (efecto de corto plazo).
+    """
+    out = df.sort_values(["unique_id", "ds"]).copy()
+    g = out.groupby("unique_id")[col]
+    for k in lags:
+        out[f"{col}_chg{k}"] = (out[col] / g.shift(k) - 1).fillna(0.0)
+    return out

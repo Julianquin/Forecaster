@@ -23,6 +23,9 @@ modelos que aún no tenemos (decisión del usuario, ver `docs/adr/0002`).
 6. Toda decisión de arquitectura -> ADR en `docs/adr/`. Todo experimento relevante ->
    `docs/06_experimentos.md`.
 7. Idioma: código en inglés (nombres), docstrings/docs en español.
+8. **Git: el usuario hace los commits y el push.** Claude deja los cambios en el árbol de
+   trabajo y entrega la lista de archivos + un mensaje de commit listo para pegar, **sin**
+   líneas `Co-Authored-By` ni ninguna atribución a Claude.
 
 ## Mapa rápido
 | Necesito…                         | Dónde                                       |

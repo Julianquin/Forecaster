@@ -97,7 +97,9 @@ class DirectMLForecaster(GlobalMLForecaster):
         df = df.merge(self.scales_, left_on="unique_id", right_index=True)
         base = self._origin_features(df)
         ok_origin = (
-            base[[f"lag{self.lags[-1]}", f"rolling_mean_{self.rolling_windows[-1]}"]].notna().all(1)
+            base[[f"lag{self.lags[-1]}", f"rolling_mean_{self.rolling_windows[-1]}"]]
+            .notna()
+            .all(axis=1)
         )
         gid = df["unique_id"]
         ys = df["y"] / df["scale"]
