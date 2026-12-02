@@ -52,7 +52,11 @@ class GlobalMLForecaster:
         scaling: str = "mean",
         nonnegative: bool = True,
         alias: str | None = None,
+        monotone: dict | None = None,
     ):
+        """`monotone`: restricciones de negocio por feature, p.ej. {"price_index": -1}
+        (más precio nunca sube la demanda). Solo para regresores LightGBM/XGBoost."""
+        self.monotone = dict(monotone or {})
         self.model = model if model is not None else default_regressor()
         self.freq = freq
         self.lags = sorted(lags)
@@ -130,7 +134,13 @@ class GlobalMLForecaster:
             df[c] = df[c].astype(str)
         self.scales_ = self._scale(df)
         X, y, meta = self._train_matrix(df)
-        self.model_ = copy.deepcopy(self.model).fit(X, y)
+        model = copy.deepcopy(self.model)
+        if self.monotone:
+            cons = [int(self.monotone.get(f, 0)) for f in self.feature_names]
+            if type(model).__module__.startswith("xgboost"):
+                cons = "(" + ",".join(map(str, cons)) + ")"
+            model.set_params(monotone_constraints=cons)
+        self.model_ = model.fit(X, y)
         self.train_X_ = X
         fitted = self.model_.predict(X) * meta["scale"].to_numpy()
         self._fitted = meta.assign(**{self.alias: fitted}).drop(columns="scale")

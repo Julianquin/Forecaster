@@ -3,8 +3,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: la mesa de planeación del comprador de una cadena de supermercados
-   IDEA hoja de pedido semanal: pronóstico → decisión de compra, con su porqué
+/* VOICE work: la mesa de planeación del comprador de una cadena retail
+   IDEA hoja de pedido semanal: pronóstico → decisión de compra, con su porqué; fuente de datos intercambiable
    PICTURE pronóstico total con bandas 80/95 y el antes/después real (modo demo)
    COLOUR blanco, tinta #0b0b10, verde señal #00a862 como banda del hallazgo, niebla #eafaf2; noche #07130d
    TYPE Space Grotesk 500/700 + Inter
@@ -17,28 +17,30 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em
 .wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
-.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.bar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:10px}
 .logo{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:8px}
 .logo i{width:18px;height:18px;border-radius:4px;background:var(--green);display:inline-block}
-.client{color:var(--mute);font-size:14px}
+.srcsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.srcsel select{min-height:40px;font-size:15px;max-width:min(26em,70vw)}
 .today{margin-left:auto;font-size:14px;white-space:nowrap}
 .today b{font-weight:600}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav.tabs a{padding:10px 14px;border-bottom:3px solid transparent;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap}
 nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--green)}
 nav.tabs a:hover{color:var(--ink)}
-.demo{font-size:13px;color:var(--mute);padding-block:8px}
+.demo{font-size:13px;color:var(--mute);padding-block:8px 24px}
 .hero{background:var(--green);color:#03150c}
 .hero .wrap{padding-block:22px}
-.hero h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.08;max-width:30ch}
-.hero p{margin:8px 0 0;font-size:16px;max-width:70ch}
+.hero .client{font-size:14px;font-weight:600;opacity:.8}
+.hero h1{margin:4px 0 0;font-size:clamp(26px,3.4vw,40px);line-height:1.08;max-width:30ch}
+.hero p{margin:8px 0 0;font-size:16px;max-width:75ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
 .kpi{background:var(--bg);padding:14px 16px}
 .kpi .l{font-size:13px;color:var(--mute)}
 .kpi .v{font:700 clamp(22px,2.4vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
 .kpi .s{font-size:13px;color:var(--mute)}
 .up{color:var(--greenink)}.down{color:var(--crit)}
-section.view{padding-block:22px 48px}
+section.view{padding-block:22px 40px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -56,20 +58,20 @@ select,input[type=number]{font:16px Inter,sans-serif;padding:8px 10px;border:1px
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--green);color:#03150c;cursor:pointer}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn:focus-visible,.seg button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--greenink);outline-offset:2px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--greenink);outline-offset:2px}
 .switch{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
 .switch input{width:20px;height:20px;accent-color:var(--green)}
 .rows{display:flex;flex-direction:column;gap:6px}
-.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px}
 .track{height:12px;background:var(--line);border-radius:3px;position:relative}
 .track b{position:absolute;top:0;bottom:0;border-radius:3px}
 .row .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 6px;white-space:nowrap}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 6px}
 td{border-bottom:1px solid var(--line);padding:8px 6px;font-variant-numeric:tabular-nums}
 td.n,th.n{text-align:right}
-td input{width:6.5em;min-height:36px;text-align:right}
+td input{width:7.5em;min-height:36px;text-align:right}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .tag.crit{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
 .tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
@@ -78,28 +80,28 @@ td input{width:6.5em;min-height:36px;text-align:right}
 .callout{border-left:4px solid var(--warn);padding:10px 14px;background:var(--panel);margin-top:16px;border-radius:0 8px 8px 0}
 .alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .alert .act{display:flex;gap:8px;align-items:start;flex-wrap:wrap}
-.drop{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute)}
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute);cursor:pointer}
 .drop.on{border-color:var(--green);background:var(--mist)}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.row{grid-template-columns:7.5em minmax(0,1fr) 3.8em}.today{margin-left:0}}
+input[type=range]{width:100%;accent-color:var(--green);min-height:44px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.row{grid-template-columns:7.5em minmax(0,1fr) 4em}.today{margin-left:0}}
 </style>
 
 <header class="top">
   <div class="wrap bar">
     <span class="logo"><i></i>Forecaster</span>
-    <span class="client" id="client">Cadena de supermercados</span>
-    <span class="today">Hoy: <b id="todayTxt">domingo 30 jul 2017</b></span>
+    <label class="srcsel" for="src">Fuente de datos <select id="src"><option>Cargando…</option></select></label>
+    <span class="today">Hoy: <b id="todayTxt">…</b></span>
   </div>
   <div class="wrap"><nav class="tabs" aria-label="Secciones">
-    <a href="#resumen">Resumen</a><a href="#pronostico">Pronóstico</a><a href="#pedido">Pedido sugerido</a><a href="#promos">Promociones</a><a href="#alertas">Alertas</a><a href="#datos">Mis datos</a>
+    <a href="#resumen">Resumen</a><a href="#pronostico">Pronóstico</a><a href="#pedido">Pedido sugerido</a><a href="#simulador">Simulador</a><a href="#alertas">Alertas</a><a href="#datos">Mis datos</a>
   </nav></div>
 </header>
 
 <main id="app"><p class="wrap" style="padding-block:40px">Cargando datos…</p></main>
-
-<footer class="wrap demo" id="src">Prototipo con ventas reales de Corporación Favorita (Ecuador, Kaggle 2017), 6 tiendas × 12 familias. Inventario simulado.</footer>
+<footer class="wrap demo" id="src_note">Prototipo con ventas reales de fuentes públicas. Inventario simulado.</footer>
 
 <script>
 {
@@ -109,34 +111,46 @@ const fmt=(x,d=0)=>Number(x).toLocaleString("es-CO",{maximumFractionDigits:d,min
 const big=x=>Math.abs(x)>=1e6?fmt(x/1e6,2)+" M":Math.abs(x)>=1e4?fmt(x/1e3,0)+" mil":fmt(x);
 const pct=x=>(x>0?"+":"")+fmt(x,1)+"%";
 const sum=a=>a.reduce((s,v)=>s+v,0);
-const addv=(a,b)=>a.map((v,i)=>v+b[i]);
+const addv=(a,b)=>a.map((v,i)=>v+(b[i]||0));
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const DIA=["dom","lun","mar","mié","jue","vie","sáb"];
-const dlabel=s=>{const d=new Date(s+"T12:00:00");return d.getDate()+" "+MES[d.getMonth()]};
-const dday=s=>{const d=new Date(s+"T12:00:00");return DIA[d.getDay()]+" "+d.getDate()};
-let D=null;const st={demo:false,store:"44",item:"GROCERY I",sl:95,cover:7,edits:{},approved:false,pStore:"44",pItem:"SCHOOL AND OFFICE SUPPLIES",promo:null,alerts:{},upload:null};
+const DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const dt=s=>new Date(s+"T12:00:00");
+const dlabel=s=>{const d=dt(s);return d.getDate()+" "+MES[d.getMonth()]};
+const dday=s=>{const d=dt(s);return DIA[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MES[d.getMonth()]};
+const ITEMW={favorita:["familia","familias"],m5:["producto","productos"],walmart:["departamento","departamentos"]};
+let D=null,SOURCES=[];
+const st={src:"favorita",demo:false,store:null,item:null,sl:95,cover:null,edits:{},approved:false,sStore:null,sItem:null,simv:null,alerts:{},upload:null};
 const observers=[];
+const U=()=>D.unit==="USD";
+const qty=x=>U()?"US$ "+big(x):big(x);
+const iw=(pl)=>(ITEMW[D.key]||["familia","familias"])[pl?1:0];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const hTxt=()=>`${D.h} ${D.periods}`;
+const name=s=>D.stores[s.store]+" · "+D.items[s.item];
+
+function resetState(){const s0=D.series[0];st.store=s0.store;st.item=s0.item;st.sStore=s0.store;st.sItem=s0.item;st.cover=D.cover[0];st.edits={};st.approved=false;st.simv=null;st.alerts={};
+  if(D.key==="favorita"){st.sItem="SCHOOL AND OFFICE SUPPLIES";st.sStore="44";st.item="GROCERY I";st.store="44"}}
 
 function chart(el,o){
   const draw=()=>{
     const W=el.clientWidth,H=el.clientHeight;if(!W)return;
-    const m={l:56,r:14,t:14,b:30},n1=o.hist.length,n=n1+o.fc.length;
+    const m={l:64,r:14,t:14,b:30},n1=o.hist.length,n=n1+o.fc.length;
     const all=[...o.hist,...o.hi95,...(o.actual&&st.demo?o.actual:[])];
-    let ymax=Math.max(...all)*1.08;const p=10**Math.floor(Math.log10(ymax));ymax=Math.ceil(ymax/p)*p;
+    let ymax=Math.max(...all,1)*1.08;const p=10**Math.floor(Math.log10(ymax));ymax=Math.ceil(ymax/p)*p;
     const X=i=>m.l+(W-m.l-m.r)*i/(n-1),Y=v=>H-m.b-(H-m.t-m.b)*v/ymax;
     const path=(arr,off)=>arr.map((v,i)=>(i?"L":"M")+X(i+off).toFixed(1)+" "+Y(v).toFixed(1)).join("");
     const area=(lo,hi,off)=>path(hi,off)+lo.map((v,i)=>i).reverse().map(i=>"L"+X(i+off).toFixed(1)+" "+Y(lo[i]).toFixed(1)).join("")+"Z";
     let g="";
     for(let k=0;k<=4;k++){const v=ymax*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${esc(big(v))}</text>`}
-    const dates=[...o.hdates,...o.fdates];const step=W<520?28:14;
-    for(let i=n1%7;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(dlabel(dates[i]))}</text>`;
-    (o.marks||[]).forEach(mk=>{const x=X(n1+mk.i);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--warn)" stroke-dasharray="3 3"/><text x="${x+4}" y="${m.t+12}">${esc(mk.t)}</text>`});
+    const dates=[...o.hdates,...o.fdates];const nt=W<520?4:7,step=Math.max(1,Math.round(n/nt));
+    for(let i=n1%step;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(dlabel(dates[i]))}</text>`;
     const xh=X(n1-.5);
     g+=`<rect x="${xh}" y="${m.t}" width="${W-m.r-xh}" height="${H-m.t-m.b}" fill="var(--mist)" opacity=".6"/>`;
+    let lastX=-99;(o.marks||[]).forEach(mk=>{const x=X(n1+mk.i);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--warn)" stroke-dasharray="3 3"/>`;if(x-lastX>90&&x<W-60){g+=`<text x="${x+4}" y="${m.t+12}">${esc(mk.t)}</text>`;lastX=x}});
     g+=`<path d="${area(o.lo95,o.hi95,n1)}" fill="var(--band95)"/><path d="${area(o.lo80,o.hi80,n1)}" fill="var(--band80)"/>`;
     g+=`<path d="${path(o.hist,0)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
     g+=`<path d="${path([o.hist[n1-1],...o.fc],n1-1)}" fill="none" stroke="var(--green)" stroke-width="2.5"/>`;
-    if(st.demo&&o.actual)g+=`<path d="${path(o.actual,n1)}" fill="none" stroke="var(--crit)" stroke-width="2" stroke-dasharray="5 3"/>`;
+    if(st.demo&&o.actual&&o.actual.length)g+=`<path d="${path(o.actual,n1)}" fill="none" stroke="var(--crit)" stroke-width="2" stroke-dasharray="5 3"/>`;
     g+=`<text x="${xh+6}" y="${H-m.b-8}" fill="var(--greenink)">pronóstico →</text>`;
     el.innerHTML=`<svg role="img" aria-label="${esc(o.label)}">${g}</svg>`;
   };
@@ -147,8 +161,6 @@ function agg(list){
   const z=k=>list.reduce((a,s)=>a?addv(a,s[k]):s[k].slice(),null);
   return{hist:z("hist_y"),fc:z("fc"),lo80:z("lo80"),hi80:z("hi80"),lo95:z("lo95"),hi95:z("hi95"),actual:z("actual")};
 }
-function marks(){return D.calendar.map((c,i)=>c.festivo?{i,t:"Festivo"}:null).filter(Boolean).concat(D.calendar.map((c,i)=>(c.ds.endsWith("-15")||c.ds.endsWith("-31"))?{i,t:"Quincena"}:null).filter(Boolean))}
-const name=s=>D.stores[s.store]+" · "+D.items[s.item];
 
 function orders(){
   const z={90:1.2816,95:1.6449,98:2.0537}[st.sl];
@@ -162,114 +174,140 @@ function orders(){
   }).sort((a,b)=>({crit:0,warn:1,ok:2}[a.status]-{crit:0,warn:1,ok:2}[b.status])||b.sug-a.sug);
 }
 
+function groupedAlerts(){
+  // 1) incidente de tienda: >=3 series de la misma tienda el mismo día; 2) racha de ceros seguidos de una serie
+  const A=D.alerts.map((a,i)=>({...a,i,store:a.id.split("/")[0]}));
+  const byDay={};A.forEach(a=>{(byDay[a.store+"|"+a.ds]=byDay[a.store+"|"+a.ds]||[]).push(a)});
+  const used=new Set(),out=[];
+  Object.values(byDay).filter(g=>g.length>=3).forEach(g=>{g.forEach(a=>used.add(a.i));out.push({key:"t"+g[0].store+g[0].ds,type:"tienda",store:g[0].store,ds:g[0].ds,n:g.length,y:sum(g.map(a=>a.y)),exp:sum(g.map(a=>a.expected))})});
+  const zeros=A.filter(a=>!used.has(a.i)&&a.kind==="cero").sort((a,b)=>a.id.localeCompare(b.id)||a.ds.localeCompare(b.ds));
+  let run=null;zeros.forEach(a=>{const gap=run?(dt(a.ds)-dt(run.end))/864e5:99;if(run&&run.id===a.id&&gap<=4){run.end=a.ds;run.n++;run.exp+=a.expected}else{if(run)out.push(run);run={key:"z"+a.id+a.ds,type:"racha",id:a.id,start:a.ds,end:a.ds,n:1,exp:a.expected}}used.add(a.i)});if(run)out.push(run);
+  A.filter(a=>!used.has(a.i)).forEach(a=>out.push({key:"a"+a.i,type:"una",...a}));
+  return out.sort((a,b)=>(b.end||b.ds).localeCompare(a.end||a.ds));
+}
+
 function vResumen(){
-  const A=agg(D.series),f=sum(A.fc),prev=sum(A.hist.slice(-D.h)),ch=(f/prev-1)*100;
-  const lp=D.last_period;
+  const A=agg(D.series),f=sum(A.fc),prev=sum(A.hist.slice(-D.h)),ch=(f/prev-1)*100,lp=D.last_period;
   const O=orders(),urg=O.filter(o=>o.status==="crit").length,need=O.filter(o=>o.status!=="ok").length;
-  const fam=Object.keys(D.items).map(k=>{const L=D.series.filter(s=>s.item===k),a=sum(L.map(s=>sum(s.fc))),b=sum(L.map(s=>sum(s.hist_y.slice(-D.h))));return{k,ch:(a/b-1)*100}}).sort((a,b)=>b.ch-a.ch);
+  const fam=Object.keys(D.items).map(k=>{const L=D.series.filter(s=>s.item===k),a=sum(L.map(s=>sum(s.fc))),b=sum(L.map(s=>sum(s.hist_y.slice(-D.h))));return{k,ch:b?(a/b-1)*100:0}}).sort((a,b)=>b.ch-a.ch);
   const mx=Math.max(...fam.map(x=>Math.abs(x.ch)),1);
-  const realT=sum(A.actual),realW=sum(D.series.map(s=>sum(s.fc.map((v,i)=>Math.abs(v-s.actual[i])))))/realT*100,baseW=sum(D.series.map(s=>{const m=sum(s.hist_y.slice(-28))/28;return sum(s.actual.map(v=>Math.abs(m-v)))}))/realT*100;
+  const realT=sum(A.actual),realW=realT?sum(D.series.map(s=>sum(s.fc.map((v,i)=>Math.abs(v-(s.actual[i]??v))))))/realT*100:0;
+  const baseW=realT?sum(D.series.map(s=>{const k=D.freq==="D"?28:4,m=sum(s.hist_y.slice(-k))/k;return sum(s.actual.map(v=>Math.abs(m-v)))}))/realT*100:0;
   const miss=D.series.map(s=>({s,f:sum(s.fc),r:sum(s.actual)})).sort((a,b)=>Math.abs(b.r-b.f)-Math.abs(a.r-a.f)).slice(0,3);
-  return`<div class="hero"><div class="wrap"><h1>Próximas 2 semanas: ${big(f)} unidades, ${pct(ch)} frente a las 2 anteriores</h1>
-  <p>${urg?urg+(urg===1?" tienda-familia se queda":" tienda-familias se quedan")+" sin inventario antes del próximo despacho y ":""}${need} necesitan pedido esta semana. El festivo del viernes 11 de agosto baja la venta ese día y la quincena del 15 la sube.</p></div></div>
+  const ev=[...new Map(D.markers.map(m=>[m.t+D.fc_dates[m.i],m])).values()].slice(0,4).map(m=>`${m.t} (${dday(D.fc_dates[m.i])})`);
+  const prox=D.period==="día"?"Próximos":"Próximas",word="tienda-"+iw(0);
+  const nA=groupedAlerts().length-Object.keys(st.alerts).length;
+  return`<div class="hero"><div class="wrap"><div class="client">${esc(D.client)}</div><h1>${prox} ${hTxt()}: ${qty(f)}${U()?"":" unidades"}, ${pct(ch)} frente a ${D.period==="día"?"los":"las"} ${hTxt()} anteriores</h1>
+  <p>${urg?`${urg} ${urg===1?"combinación "+word+" se queda":"combinaciones "+word+" se quedan"} sin inventario antes del próximo despacho; `:""}${need} de ${D.series.length} necesitan pedido.${ev.length?" En el horizonte: "+esc(ev.join(", "))+".":""}</p></div></div>
   <div class="kpis">
-   <div class="kpi"><div class="l">Demanda esperada · 16 días</div><div class="v num">${big(f)}</div><div class="s">${pct(ch)} vs 16 días previos</div></div>
-   <div class="kpi"><div class="l">Error la quincena pasada (${esc(dlabel(lp.start))}–${esc(dlabel(lp.end))})</div><div class="v num">${fmt(lp.wape,1)}%</div><div class="s up">${fmt((1-lp.wape/lp.wape_base)*100,0)}% menos que su método actual (${fmt(lp.wape_base,1)}%)</div></div>
-   <div class="kpi"><div class="l">Quiebre antes del despacho</div><div class="v num ${urg?"down":""}">${urg}</div><div class="s">de ${D.series.length} tienda-familias</div></div>
-   <div class="kpi"><div class="l">Alertas abiertas</div><div class="v num">${D.alerts.length-Object.keys(st.alerts).length}</div><div class="s">ventas fuera de lo normal</div></div>
+   <div class="kpi"><div class="l">Demanda esperada · ${hTxt()}</div><div class="v num">${qty(f)}</div><div class="s">${pct(ch)} vs ${hTxt()} previos</div></div>
+   <div class="kpi"><div class="l">Error del periodo anterior (${esc(dlabel(lp.start))}–${esc(dlabel(lp.end))})</div><div class="v num">${fmt(lp.wape,1)}%</div><div class="s ${lp.wape<lp.wape_base?"up":"down"}">${lp.wape<lp.wape_base?fmt((1-lp.wape/lp.wape_base)*100,0)+"% menos que":"no mejora"} su método actual (${fmt(lp.wape_base,1)}%)</div></div>
+   <div class="kpi"><div class="l">Quiebre antes del despacho</div><div class="v num ${urg?"down":""}">${urg}</div><div class="s">de ${D.series.length} combinaciones ${esc(word)}</div></div>
+   <div class="kpi"><div class="l">Alertas abiertas</div><div class="v num">${nA}</div><div class="s">ventas fuera de lo normal</div></div>
   </div>
   <section class="view wrap"><div class="grid2">
-   <div class="panel"><div class="ctrl" style="justify-content:space-between;margin:0"><div><h2>Ventas diarias de la cadena</h2><p class="sub">Últimas 12 semanas y pronóstico con rango probable (80%) y amplio (95%)</p></div>
+   <div class="panel"><div class="ctrl" style="justify-content:space-between;margin:0"><div><h2>Ventas por ${esc(D.period)} de la cadena</h2><p class="sub">Historia reciente y pronóstico con rango probable (80%) y amplio (95%)</p></div>
    <label class="switch"><input type="checkbox" id="demoT" ${st.demo?"checked":""}> Ver lo que realmente pasó</label></div>
    <div class="fig" id="fTotal"></div>
    <div class="legend"><span><i style="background:var(--ink)"></i>Real</span><span><i style="background:var(--green)"></i>Pronóstico</span><span><i style="background:var(--band80)"></i>Rango 80%</span>${st.demo?'<span><i style="background:var(--crit)"></i>Lo que pasó</span>':""}</div>
-   ${st.demo?`<div class="callout"><b>Cómo le fue al pronóstico en estas 2 semanas:</b> error real de ${fmt(realW,1)}% frente a ${fmt(baseW,1)}% del promedio de 4 semanas (la quincena anterior fue ${fmt(lp.wape,1)}%: el inicio de agosto fue más difícil). Mayores diferencias: ${miss.map(m=>esc(name(m.s))+" ("+big(m.f)+" pronosticado, "+big(m.r)+" real)").join("; ")}. Útiles escolares en Quito Norte tuvo el 98% de la familia en promoción por inicio de clases: una campaña sin precedente en la historia, que ningún modelo podía anticipar sin conocerla.</div>`:""}
+   ${st.demo?`<div class="callout"><b>Cómo le fue al pronóstico en ${D.period==="día"?"estos":"estas"} ${hTxt()}:</b> error real de ${fmt(realW,1)}% frente a ${fmt(baseW,1)}% del promedio reciente (el periodo anterior fue ${fmt(lp.wape,1)}%). Mayores diferencias: ${miss.map(m=>esc(name(m.s))+" ("+qty(m.f)+" pronosticado, "+qty(m.r)+" real)").join("; ")}. ${esc(D.case_note||"")}</div>`:""}
    </div>
-   <div class="panel"><h3>Cambio esperado por familia</h3><p class="sub">Próximas 2 semanas vs 2 semanas previas</p><div class="rows">
+   <div class="panel"><h3>Cambio esperado por ${esc(iw(0))}</h3><p class="sub">${prox} ${hTxt()} vs ${hTxt()} previos</p><div class="rows">
    ${fam.map(x=>`<div class="row"><span>${esc(D.items[x.k])}</span><span class="track"><b style="left:${x.ch<0?50-50*Math.abs(x.ch)/mx:50}%;width:${50*Math.abs(x.ch)/mx}%;background:${x.ch<0?"var(--crit)":"var(--green)"}"></b></span><span class="val">${pct(x.ch)}</span></div>`).join("")}
    </div></div></div></section>`;
 }
 
+const opts=(obj,sel)=>Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}" ${k===sel?"selected":""}>${esc(v)}</option>`).join("");
+
 function vPronostico(){
-  const s=D.series.find(x=>x.store===st.store&&x.item===st.item);
-  const stores=Object.entries(D.stores).map(([k,v])=>`<option value="${k}" ${k===st.store?"selected":""}>${esc(v)}</option>`).join("");
-  const items=Object.entries(D.items).map(([k,v])=>`<option value="${esc(k)}" ${k===st.item?"selected":""}>${esc(v)}</option>`).join("");
+  const s=D.series.find(x=>x.store===st.store&&x.item===st.item)||D.series[0];
   const dr=s.drivers,mx=Math.max(...dr.map(d=>Math.abs(d.units)),1);
-  const models={LightGBM:"Modelo global con promociones y calendario",AutoETS:"Suavizamiento exponencial automático",SeasonalNaive:"Repetir la semana anterior",CrostonSBA:"Demanda intermitente (Croston)",CrostonOptimized:"Demanda intermitente (Croston)",TSB:"Demanda intermitente (TSB)",WindowAverage:"Promedio móvil",Theta:"Theta"};
+  const models={LightGBM:"Modelo global con exógenas y calendario",AutoETS:"Suavizamiento exponencial automático",SeasonalNaive:"Repetir el ciclo anterior",CrostonSBA:"Demanda intermitente (Croston)",CrostonOptimized:"Demanda intermitente (Croston)",CrostonClassic:"Demanda intermitente (Croston)",TSB:"Demanda intermitente (TSB)",WindowAverage:"Promedio móvil",Theta:"Theta"};
   const real=sum(s.actual),f=sum(s.fc);
-  return`<section class="view wrap"><div class="ctrl"><label class="f">Tienda<select id="selStore">${stores}</select></label><label class="f">Familia<select id="selItem">${items}</select></label>
+  return`<section class="view wrap"><div class="ctrl"><label class="f">Tienda<select id="selStore">${opts(D.stores,st.store)}</select></label><label class="f">${esc(cap(iw(0)))}<select id="selItem">${opts(D.items,st.item)}</select></label>
   <label class="switch"><input type="checkbox" id="demoT" ${st.demo?"checked":""}> Ver lo que realmente pasó</label></div>
-  <div class="kpis" style="margin-bottom:20px"><div class="kpi"><div class="l">Pronóstico · 16 días</div><div class="v num">${fmt(f)}</div><div class="s">rango 80%: ${fmt(sum(s.lo80))}–${fmt(sum(s.hi80))}</div></div>
-  <div class="kpi"><div class="l">Error esperado (backtest)</div><div class="v num">${s.wape==null?"n/d":fmt(s.wape,1)+"%"}</div><div class="s">${s.wape_base?"su método actual: "+fmt(s.wape_base,1)+"%":""}</div></div>
+  <div class="kpis" style="margin-bottom:20px"><div class="kpi"><div class="l">Pronóstico · ${hTxt()}</div><div class="v num">${qty(f)}</div><div class="s">rango 80%: ${qty(sum(s.lo80))} – ${qty(sum(s.hi80))}</div></div>
+  <div class="kpi"><div class="l">Error del periodo anterior</div><div class="v num">${s.wape==null?"n/d":fmt(s.wape,1)+"%"}</div><div class="s">${s.wape_base!=null?"su método actual: "+fmt(s.wape_base,1)+"%":""}</div></div>
   <div class="kpi"><div class="l">Modelo elegido</div><div class="v num" style="font-size:20px">${esc(s.model)}</div><div class="s">${esc(models[s.model]||"")}</div></div>
-  ${st.demo?`<div class="kpi"><div class="l">Lo que pasó</div><div class="v num">${fmt(real)}</div><div class="s ${Math.abs(real/f-1)>.2?"down":""}">${pct((real/f-1)*100)} vs pronóstico</div></div>`:""}</div>
-  <div class="grid2"><div class="panel"><h2>${esc(name(s))}</h2><p class="sub">Unidades por día</p><div class="fig" id="fOne"></div>
+  ${st.demo?`<div class="kpi"><div class="l">Lo que pasó</div><div class="v num">${qty(real)}</div><div class="s ${Math.abs(real/f-1)>.2?"down":""}">${pct((real/f-1)*100)} vs pronóstico</div></div>`:""}</div>
+  <div class="grid2"><div class="panel"><h2>${esc(name(s))}</h2><p class="sub">${U()?"Ventas en USD":"Unidades"} por ${esc(D.period)}</p><div class="fig" id="fOne"></div>
    <div class="legend"><span><i style="background:var(--ink)"></i>Real</span><span><i style="background:var(--green)"></i>Pronóstico</span><span><i style="background:var(--band80)"></i>Rango 80%</span><span><i style="background:var(--band95)"></i>Rango 95%</span></div></div>
-   <div class="panel"><h3>¿Por qué este pronóstico?</h3><p class="sub">Unidades que suma o resta cada factor en las 2 semanas (modelo global)</p><div class="rows">
+   <div class="panel"><h3>¿Por qué este pronóstico?</h3><p class="sub">Cuánto suma o resta cada factor en el horizonte (modelo global)</p><div class="rows">
    ${dr.map(d=>`<div class="row"><span>${esc(d.name)}</span><span class="track"><b style="left:${d.units<0?50-50*Math.abs(d.units)/mx:50}%;width:${50*Math.abs(d.units)/mx}%;background:${d.units<0?"var(--crit)":"var(--green)"}"></b></span><span class="val">${(d.units>0?"+":"")+big(d.units)}</span></div>`).join("")}
-   </div><p class="note">Peso de cada grupo: ${Object.entries(s.groups).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({calendario:"calendario",historia:"historia reciente",precio_promo:"promociones",identidad:"tipo de tienda y familia"}[k]||k)+" "+fmt(v,0)+"%").join(" · ")}</p>
-   <details style="margin-top:12px"><summary>Detalle diario</summary><div class="scroll"><table><thead><tr><th>Día</th><th class="n">Pronóstico</th><th class="n">80% bajo</th><th class="n">80% alto</th>${st.demo?'<th class="n">Real</th>':""}</tr></thead><tbody>
-   ${D.fc_dates.map((d,i)=>`<tr><td>${esc(dday(d))}</td><td class="n">${fmt(s.fc[i])}</td><td class="n">${fmt(s.lo80[i])}</td><td class="n">${fmt(s.hi80[i])}</td>${st.demo?`<td class="n">${fmt(s.actual[i])}</td>`:""}</tr>`).join("")}</tbody></table></div></details></div></div></section>`;
+   </div><p class="note">Peso de cada grupo: ${Object.entries(s.groups).filter(([,v])=>v>=1).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({calendario:"calendario",historia:"historia reciente",precio_promo:"precio y promociones",identidad:"tipo de tienda y "+iw(0),otras:"otros factores"}[k]||k)+" "+fmt(v,0)+"%").join(" · ")}</p>
+   <details style="margin-top:12px"><summary>Detalle por ${esc(D.period)}</summary><div class="scroll"><table><thead><tr><th>Fecha</th><th class="n">Pronóstico</th><th class="n">80% bajo</th><th class="n">80% alto</th>${st.demo?'<th class="n">Real</th>':""}</tr></thead><tbody>
+   ${D.fc_dates.map((d,i)=>`<tr><td>${esc(dday(d))}</td><td class="n">${fmt(s.fc[i])}</td><td class="n">${fmt(s.lo80[i])}</td><td class="n">${fmt(s.hi80[i])}</td>${st.demo?`<td class="n">${fmt(s.actual[i]??0)}</td>`:""}</tr>`).join("")}</tbody></table></div></details></div></div></section>`;
 }
 
 function vPedido(){
   const O=orders();const tot=sum(O.map(o=>o.qty));
-  const seg=(k,vals,suf)=>`<div class="seg" role="group">${vals.map(v=>`<button data-${k}="${v}" aria-pressed="${st[k]===v}">${v}${suf}</button>`).join("")}</div>`;
+  const seg=(k,vals,lab)=>`<div class="seg" role="group">${vals.map(v=>`<button data-${k}="${v}" aria-pressed="${st[k]===v}">${lab(v)}</button>`).join("")}</div>`;
   const tag={crit:'<span class="tag crit">Urgente</span>',warn:'<span class="tag warn">Pedir</span>',ok:'<span class="tag ok">Cubierto</span>'};
-  return`<section class="view wrap"><h2>Pedido sugerido para esta semana</h2><p class="sub">Demanda pronosticada hasta el próximo despacho + cobertura, más stock de seguridad según el nivel de servicio. Puede ajustar cada cantidad antes de aprobar.</p>
-  <div class="ctrl"><label class="f">Nivel de servicio ${seg("sl",[90,95,98],"%")}</label><label class="f">Días de cobertura ${seg("cover",[7,14],"")}</label>
-  <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="num" style="font-size:20px">${fmt(tot)} unidades</span>${st.approved?'<span class="tag ok">Pedido aprobado · enviado al ERP (demo)</span> <button class="btn ghost" id="undo">Deshacer</button>':'<button class="btn" id="approve">Aprobar pedido</button>'}</div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Tienda · familia</th><th>Estado</th><th class="n">Inventario</th><th class="n">Demanda hasta despacho</th><th class="n">Demanda cobertura</th><th class="n">Seguridad</th><th class="n">Pedido</th></tr></thead><tbody>
-  ${O.map(o=>`<tr><td data-l="Producto">${esc(name(o.s))}</td><td data-l="Estado">${tag[o.status]}</td><td class="n" data-l="Inventario">${fmt(o.s.stock)}</td><td class="n" data-l="Hasta despacho (${o.L} d)">${fmt(o.dLead)}</td><td class="n" data-l="Cobertura">${fmt(o.dCov)}</td><td class="n" data-l="Seguridad">${fmt(o.safety)}</td><td class="n" data-l="Pedido"><input type="number" min="0" step="1" id="q_${esc(o.s.id).replace(/\W/g,"_")}" data-id="${esc(o.s.id)}" value="${o.qty}" ${st.approved?"disabled":""} aria-label="Pedido ${esc(name(o.s))}"></td></tr>`).join("")}
-  </tbody></table></div><p class="note">Inventario simulado: en producción se lee del ERP del cliente. Tiempos de despacho: Quito 2 días, Guayaquil y Ambato 3, Cuenca 4.</p></section>`;
+  const leads=[...new Set(D.series.map(s=>s.lead))].sort();
+  const per=v=>v+" "+(v===1?D.period:D.periods);
+  return`<section class="view wrap"><h2>Pedido sugerido</h2><p class="sub">Demanda pronosticada hasta el próximo despacho más la cobertura elegida, con stock de seguridad según el nivel de servicio. Puede ajustar cada cantidad antes de aprobar.</p>
+  <div class="ctrl"><label class="f">Nivel de servicio ${seg("sl",[90,95,98],v=>v+"%")}</label><label class="f">Cobertura ${seg("cover",D.cover,per)}</label>
+  <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="num" style="font-size:20px">${qty(tot)}${U()?"":" unidades"}</span>${st.approved?'<span class="tag ok">Pedido aprobado · enviado al ERP (demo)</span> <button class="btn ghost" id="undo">Deshacer</button>':'<button class="btn" id="approve">Aprobar pedido</button>'}</div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Tienda · ${esc(iw(0))}</th><th>Estado</th><th class="n">Inventario</th><th class="n">Hasta despacho</th><th class="n">Cobertura</th><th class="n">Seguridad</th><th class="n">Pedido</th></tr></thead><tbody>
+  ${O.map(o=>`<tr><td data-l="Tienda · ${esc(iw(0))}">${esc(name(o.s))}</td><td data-l="Estado">${tag[o.status]}</td><td class="n" data-l="Inventario">${fmt(o.s.stock)}</td><td class="n" data-l="Hasta despacho (${esc(per(o.L))})">${fmt(o.dLead)}</td><td class="n" data-l="Cobertura">${fmt(o.dCov)}</td><td class="n" data-l="Seguridad">${fmt(o.safety)}</td><td class="n" data-l="Pedido"><input type="number" min="0" step="1" id="q_${esc(o.s.id).replace(/\W/g,"_")}" data-id="${esc(o.s.id)}" value="${o.qty}" ${st.approved?"disabled":""} aria-label="Pedido ${esc(name(o.s))}"></td></tr>`).join("")}
+  </tbody></table></div><p class="note">Inventario simulado: en producción se lee del ERP del cliente. Tiempo hasta el despacho: ${leads.map(per).join(" o ")} según la tienda.${U()?" Cantidades en USD de venta a reponer.":""}</p></section>`;
 }
 
-function vPromos(){
-  const s=D.series.find(x=>x.store===st.pStore&&x.item===st.pItem);
-  const c=s.promo_curve,plan=s.promo_plan,val=st.promo??Math.min(.5,Math.round(plan*20)/20);
-  const interp=v=>{for(let i=1;i<c.length;i++)if(v<=c[i].promo){const a=c[i-1],b=c[i],t=(v-a.promo)/(b.promo-a.promo);return a.units+t*(b.units-a.units)}return c[c.length-1].units};
-  const u=interp(val),u0=interp(0),base=s.promo_base_units;
-  const stores=Object.entries(D.stores).map(([k,v])=>`<option value="${k}" ${k===st.pStore?"selected":""}>${esc(v)}</option>`).join("");
-  const items=Object.entries(D.items).map(([k,v])=>`<option value="${esc(k)}" ${k===st.pItem?"selected":""}>${esc(v)}</option>`).join("");
-  return`<section class="view wrap"><h2>Simulador de promociones</h2><p class="sub">¿Cuánto vendo en las próximas 2 semanas si pongo en promoción una parte de los productos de la familia?</p>
-  <div class="ctrl"><label class="f">Tienda<select id="pStore">${stores}</select></label><label class="f">Familia<select id="pItem">${items}</select></label></div>
-  <div class="grid2"><div class="panel"><div class="fig" id="fPromo" style="min-height:300px"></div>
-   <label class="f" style="margin-top:12px">Productos de la familia en promoción: <b class="num" style="font-size:18px;color:var(--ink)">${fmt(val*100,0)}%</b>
-   <input type="range" id="promoR" min="0" max="0.5" step="0.05" value="${val}" style="accent-color:var(--green);min-height:44px"></label></div>
-   <div class="panel"><div class="kpi" style="padding:0 0 14px"><div class="l">Ventas esperadas · 16 días</div><div class="v num">${fmt(u)}</div><div class="s ${u>=u0?"up":"down"}">${pct((u/u0-1)*100)} frente a no hacer promoción</div></div>
-   <p>Plan actual de la tienda: <b>${fmt(plan*100,0)}%</b> de la familia en promoción (${fmt(base)} unidades esperadas).</p>
-   ${plan>.5?`<div class="callout">El plan actual (${fmt(plan*100,0)}%) supera lo que la historia permite estimar con confianza. Así pasó con útiles escolares en Quito Norte: se vendieron 6.300 unidades frente a menos de 1.000 previstas. Con campañas sin precedente, lo prudente es registrar el resultado y reentrenar.</div>`:""}
-   <p class="note">El efecto se estima con el modelo global entrenado en 2 años de ventas y promociones de la cadena. Más allá del rango visto en la historia, el resultado es una extrapolación.</p></div></div></section>`;
+const simFmt=v=>({pct:fmt(v*100,0)+"%",chg:(v>0?"+":"")+fmt(v*100,0)+"%",usdk:"US$ "+fmt(v,0)+" mil"}[D.sim.fmt]);
+function simInterp(c,v){for(let i=1;i<c.length;i++)if(v<=c[i].x){const a=c[i-1],b=c[i],t=(v-a.x)/(b.x-a.x||1);return a.units+t*(b.units-a.units)}return c[c.length-1].units}
+const simRef=()=>D.sim.fmt==="chg"?0:D.sim.levels[0];
+const curSim=()=>D.series.find(x=>x.store===st.sStore&&x.item===st.sItem)||D.series[0];
+function vSim(){
+  const s=curSim(),c=s.sim_curve,L=D.sim.levels;
+  const lo=L[0],hi=L[L.length-1],plan=s.sim_plan,val=st.simv??Math.min(hi,Math.max(lo,plan));
+  const u=simInterp(c,val),u0=simInterp(c,simRef());
+  const ref=D.sim.fmt==="chg"?"mantener el precio actual":D.sim.fmt==="pct"?"no hacer promoción":"no hacer descuentos";
+  return`<section class="view wrap"><h2>${esc(D.sim.title)}</h2><p class="sub">${esc(D.sim.question)} Horizonte: ${hTxt()}.</p>
+  <div class="ctrl"><label class="f">Tienda<select id="sStore">${opts(D.stores,st.sStore)}</select></label><label class="f">${esc(cap(iw(0)))}<select id="sItem">${opts(D.items,st.sItem)}</select></label></div>
+  <div class="grid2"><div class="panel"><div class="fig" id="fSim" style="min-height:300px"></div>
+   <label class="f" for="simR" style="margin-top:12px">${esc(D.sim.label)}: <b class="num" style="font-size:18px;color:var(--ink)" id="simV">${esc(simFmt(val))}</b></label>
+   <input type="range" id="simR" min="${lo}" max="${hi}" step="${(hi-lo)/100}" value="${val}"></div>
+   <div class="panel"><div class="kpi" style="padding:0 0 14px;background:transparent"><div class="l">Ventas esperadas · ${hTxt()}</div><div class="v num" id="simU">${qty(u)}</div><div class="s ${u>=u0?"up":"down"}" id="simD"><span id="simP">${pct((u/u0-1)*100)}</span> frente a ${ref}</div></div>
+   <p>${D.sim.fmt==="chg"?"Precio del plan: sin cambio.":"Plan actual: <b>"+esc(simFmt(plan))+"</b> ("+qty(s.sim_base_units)+" esperadas)."}</p>
+   ${D.sim.fmt==="pct"&&plan>.5?`<div class="callout">El plan actual (${esc(simFmt(plan))}) supera lo que la historia permite estimar con confianza. Con campañas sin precedente, lo prudente es registrar el resultado y reentrenar.</div>`:""}
+   <p class="note">${esc(D.sim.note)}</p></div></div></section>`;
 }
-
-function promoChart(){
-  const el=$("#fPromo");if(!el)return;const s=D.series.find(x=>x.store===st.pStore&&x.item===st.pItem),c=s.promo_curve;
-  const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:56,r:16,t:16,b:34};
-   const ymax=Math.max(...c.map(p=>p.units))*1.1,X=v=>m.l+(W-m.l-m.r)*v/.5,Y=v=>H-m.b-(H-m.t-m.b)*v/ymax;
-   const val=+($("#promoR")?.value??0);let g="";
-   for(let k=0;k<=4;k++){const v=ymax*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${esc(big(v))}</text>`}
-   [0,.1,.2,.3,.4,.5].forEach(v=>g+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${v*100}%</text>`);
-   g+=`<path d="${c.map((p,i)=>(i?"L":"M")+X(p.promo)+" "+Y(p.units)).join("")}" fill="none" stroke="var(--green)" stroke-width="2.5"/>`;
-   c.forEach(p=>g+=`<circle cx="${X(p.promo)}" cy="${Y(p.units)}" r="4" fill="var(--green)"/>`);
-   g+=`<line x1="${X(val)}" x2="${X(val)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
-   el.innerHTML=`<svg role="img" aria-label="Ventas esperadas según promoción">${g}</svg>`};
+function simChart(){
+  const el=$("#fSim");if(!el)return;const c=curSim().sim_curve,L=D.sim.levels;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:64,r:16,t:16,b:34};
+   const vals=c.map(p=>p.units),y0=Math.min(...vals)*.9,y1=Math.max(...vals)*1.05,lo=L[0],hi=L[L.length-1];
+   const X=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo),Y=v=>H-m.b-(H-m.t-m.b)*(v-y0)/(y1-y0||1);
+   const val=+($("#simR")?.value??0);let g="";
+   for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${esc(big(v))}</text>`}
+   L.forEach((v,i)=>{if(W>520||i%2===0)g+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${esc(simFmt(v))}</text>`});
+   g+=`<path d="${c.map((p,i)=>(i?"L":"M")+X(p.x)+" "+Y(p.units)).join("")}" fill="none" stroke="var(--green)" stroke-width="2.5"/>`;
+   c.forEach(p=>g+=`<circle cx="${X(p.x)}" cy="${Y(p.units)}" r="4" fill="var(--green)"/>`);
+   g+=`<line x1="${X(val)}" x2="${X(val)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="4 3"/><circle cx="${X(val)}" cy="${Y(simInterp(c,val))}" r="6" fill="var(--ink)"/>`;
+   el.innerHTML=`<svg role="img" aria-label="Ventas esperadas según ${esc(D.sim.label)}">${g}</svg>`};
   const ro=new ResizeObserver(draw);ro.observe(el);observers.push(ro);draw();
+}
+function simLive(v){
+  st.simv=v;const c=curSim().sim_curve,u=simInterp(c,v),u0=simInterp(c,simRef());
+  $("#simV").textContent=simFmt(v);$("#simU").textContent=qty(u);$("#simP").textContent=pct((u/u0-1)*100);
+  $("#simD").className="s "+(u>=u0?"up":"down");observers.splice(0).forEach(o=>o.disconnect());simChart();
 }
 
 function vAlertas(){
-  const kind={cero:["crit","Venta en cero"],pico:["warn","Pico inusual"],caida:["crit","Caída inusual"]};
-  const L=D.alerts;
-  return`<section class="view wrap"><h2>Alertas</h2><p class="sub">Ventas fuera de lo esperado en las últimas 6 semanas que no explican ni el calendario ni una promoción. Los picos de quincena, festivos y campañas se filtran para no generar ruido.</p>
-  ${L.length?L.map((a,i)=>{const s=D.series.find(x=>x.id===a.id),k=kind[a.kind],state=st.alerts[i];return`<div class="alert"><div><span class="tag ${k[0]}">${k[1]}</span> <b>${esc(name(s))}</b> · ${esc(dday(a.ds))} ${esc(dlabel(a.ds))}
-   <div class="num" style="font-size:18px;margin-top:4px">${fmt(a.y)} vendidas · se esperaban ${fmt(a.expected)}</div><div class="note" style="margin:2px 0 0">${esc(a.reason)}</div></div>
-   <div class="act">${state?`<span class="tag ok">${state==="rev"?"En revisión":"Descartada"}</span><button class="btn ghost" data-undo="${i}">Deshacer</button>`:`<button class="btn ghost" data-rev="${i}">Revisar</button><button class="btn ghost" data-dis="${i}">Descartar</button>`}</div></div>`}).join(""):"<p>Sin alertas.</p>"}
-  </section>`;
+  const G=groupedAlerts();
+  const card=g=>{const state=st.alerts[g.key];let tag,title,body,reason;
+    if(g.type==="tienda"){tag=["crit","Incidente de tienda"];title=esc(D.stores[g.store]||g.store);body=`${g.n} ${esc(iw(1))} con venta anormal el ${esc(dday(g.ds))}: ${qty(g.y)} vendidas vs ${qty(g.exp)} esperadas`;reason="Caída o alza simultánea en varias líneas: posible cierre, corte de energía o falla del punto de venta"}
+    else if(g.type==="racha"){const s=D.series.find(x=>x.id===g.id);tag=["crit",g.n>1?`${g.n} ${D.periods} sin venta`:"Venta en cero"];title=esc(s?name(s):g.id);body=g.n>1?`Sin ventas del ${esc(dday(g.start))} al ${esc(dday(g.end))} · se esperaban ${qty(g.exp)}`:`${esc(dday(g.start))}: se esperaban ${qty(g.exp)}`;reason="Producto que normalmente vende, sin ventas: posible quiebre de stock o problema de exhibición"}
+    else{const s=D.series.find(x=>x.id===g.id);tag=[g.kind==="pico"?"warn":"crit",g.kind==="pico"?"Pico inusual":"Caída inusual"];title=esc(s?name(s):g.id);body=`${esc(dday(g.ds))}: ${qty(g.y)} vendidas · se esperaban ${qty(g.expected)}`;reason=g.reason}
+    return`<div class="alert"><div><span class="tag ${tag[0]}">${esc(tag[1])}</span> <b>${title}</b><div class="num" style="font-size:17px;margin-top:4px">${body}</div><div class="note" style="margin:2px 0 0">${esc(reason)}</div></div>
+    <div class="act">${state?`<span class="tag ok">${state==="rev"?"En revisión":"Descartada"}</span><button class="btn ghost" data-undo="${esc(g.key)}">Deshacer</button>`:`<button class="btn ghost" data-rev="${esc(g.key)}">Revisar</button><button class="btn ghost" data-dis="${esc(g.key)}">Descartar</button>`}</div></div>`};
+  return`<section class="view wrap"><h2>Alertas</h2><p class="sub">Ventas fuera de lo esperado en las últimas 6 semanas que no explican el calendario, eventos ni promociones. Se agrupan los incidentes de tienda y los periodos seguidos sin venta.</p>
+  ${G.length?G.map(card).join(""):"<p>Sin alertas en el periodo.</p>"}</section>`;
 }
 
 function vDatos(){
   const h=D.health,u=st.upload;
   return`<section class="view wrap"><h2>Mis datos</h2><p class="sub">Calidad del histórico que alimenta los pronósticos</p>
-  <div class="stat"><div class="kpi panel"><div class="l">Series (tienda × familia)</div><div class="v num">${fmt(h.n_series)}</div></div><div class="kpi panel"><div class="l">Registros diarios</div><div class="v num">${big(h.n_rows)}</div></div><div class="kpi panel"><div class="l">Periodo</div><div class="v num" style="font-size:20px">${esc(dlabel(h.start))} ${h.start.slice(0,4)} – ${esc(dlabel(h.end))} ${h.end.slice(0,4)}</div></div><div class="kpi panel"><div class="l">Series intermitentes</div><div class="v num">${h.intermittent}</div><div class="s">muchos días sin venta</div></div></div>
+  <div class="stat"><div class="kpi panel"><div class="l">Series (tienda × ${esc(iw(0))})</div><div class="v num">${fmt(h.n_series)}</div></div><div class="kpi panel"><div class="l">Registros</div><div class="v num">${big(h.n_rows)}</div><div class="s">uno por ${esc(D.period)}</div></div><div class="kpi panel"><div class="l">Periodo</div><div class="v num" style="font-size:20px">${esc(dlabel(h.start))} ${h.start.slice(0,4)} – ${esc(dlabel(h.end))} ${h.end.slice(0,4)}</div></div><div class="kpi panel"><div class="l">Series intermitentes</div><div class="v num">${h.intermittent}</div><div class="s">muchos periodos sin venta</div></div></div>
   <h3 style="margin-top:24px">Cargar ventas nuevas</h3><p class="sub">CSV con columnas de producto/tienda, fecha y unidades. Se valida antes de usarse.</p>
   <label class="drop" id="drop" for="file"><input type="file" id="file" accept=".csv,text/csv" style="display:none">Arrastre un archivo CSV aquí o haga clic para elegirlo</label>
   ${u?`<div class="callout" style="border-color:${u.ok?"var(--green)":"var(--crit)"}"><b>${esc(u.name)}</b>: ${u.ok?"columnas reconocidas":"faltan columnas"} · ${fmt(u.rows)} filas.<br>${esc(u.msg)}</div>`:""}
@@ -277,22 +315,23 @@ function vDatos(){
 }
 
 function readCsv(file){
-  const r=new FileReader();r.onload=()=>{const t=String(r.result),lines=t.split(/\r?\n/).filter(Boolean),head=(lines[0]||"").toLowerCase().split(/[;,]/).map(x=>x.trim());
-   const has=a=>a.find(x=>head.includes(x));const date=has(["ds","fecha","date"]),y=has(["y","unidades","ventas","unit_sales","qty"]),id=has(["unique_id","sku","producto","item","family","familia"]);
+  const r=new FileReader();r.onload=()=>{const t=String(r.result),lines=t.split(/\r?\n/).filter(Boolean),head=(lines[0]||"").toLowerCase().split(/[;,]/).map(x=>x.trim().replace(/^"|"$/g,""));
+   const has=a=>a.find(x=>head.includes(x));const date=has(["ds","fecha","date"]),y=has(["y","unidades","ventas","unit_sales","qty","weekly_sales","sales"]),id=has(["unique_id","sku","producto","item","item_id","family","familia","dept"]);
    const miss=[!id&&"producto/tienda",!date&&"fecha",!y&&"unidades"].filter(Boolean);
    st.upload={name:file.name,rows:Math.max(0,lines.length-1),ok:!miss.length,msg:miss.length?"No se encontró: "+miss.join(", ")+". Columnas leídas: "+head.join(", "):`Mapeo: producto = ${id}, fecha = ${date}, unidades = ${y}. Listo para validar huecos y duplicados.`};render()};
   r.readAsText(file.slice(0,2e6));
 }
 
-const VIEWS={resumen:vResumen,pronostico:vPronostico,pedido:vPedido,promos:vPromos,alertas:vAlertas,datos:vDatos};
+const VIEWS={resumen:vResumen,pronostico:vPronostico,pedido:vPedido,simulador:vSim,alertas:vAlertas,datos:vDatos};
 function render(){
   observers.splice(0).forEach(o=>o.disconnect());
-  const v=(location.hash.slice(1)||"resumen");const key=VIEWS[v]?v:"resumen";
+  if(!D)return;
+  const v=location.hash.slice(1)||"resumen",key=VIEWS[v]?v:"resumen";
   document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+key?"page":"false"));
   $("#app").innerHTML=VIEWS[key]();
-  if(key==="resumen"){const A=agg(D.series);chart($("#fTotal"),{...A,hdates:D.hist_dates,fdates:D.fc_dates,marks:marks(),label:"Ventas diarias de la cadena y pronóstico"})}
-  if(key==="pronostico"){const s=D.series.find(x=>x.store===st.store&&x.item===st.item);chart($("#fOne"),{hist:s.hist_y,fc:s.fc,lo80:s.lo80,hi80:s.hi80,lo95:s.lo95,hi95:s.hi95,actual:s.actual,hdates:D.hist_dates,fdates:D.fc_dates,marks:marks(),label:"Pronóstico de "+name(s)})}
-  if(key==="promos")promoChart();
+  if(key==="resumen"){const A=agg(D.series);chart($("#fTotal"),{...A,hdates:D.hist_dates,fdates:D.fc_dates,marks:D.markers,label:"Ventas de la cadena y pronóstico"})}
+  if(key==="pronostico"){const s=D.series.find(x=>x.store===st.store&&x.item===st.item)||D.series[0];chart($("#fOne"),{hist:s.hist_y,fc:s.fc,lo80:s.lo80,hi80:s.hi80,lo95:s.lo95,hi95:s.hi95,actual:s.actual,hdates:D.hist_dates.slice(-s.hist_y.length),fdates:D.fc_dates,marks:D.markers,label:"Pronóstico de "+name(s)})}
+  if(key==="simulador")simChart();
   bind();
 }
 function bind(){
@@ -300,10 +339,9 @@ function bind(){
   on("#demoT","change",e=>{st.demo=e.target.checked;render()});
   on("#selStore","change",e=>{st.store=e.target.value;render()});
   on("#selItem","change",e=>{st.item=e.target.value;render()});
-  on("#pStore","change",e=>{st.pStore=e.target.value;st.promo=null;render()});
-  on("#pItem","change",e=>{st.pItem=e.target.value;st.promo=null;render()});
-  on("#promoR","change",e=>{st.promo=+e.target.value;render()});
-  on("#promoR","input",e=>{st.promo=+e.target.value;promoChart()});
+  on("#sStore","change",e=>{st.sStore=e.target.value;st.simv=null;render()});
+  on("#sItem","change",e=>{st.sItem=e.target.value;st.simv=null;render()});
+  on("#simR","input",e=>simLive(+e.target.value));
   on("#approve","click",()=>{st.approved=true;render()});
   on("#undo","click",()=>{st.approved=false;render()});
   document.querySelectorAll("[data-sl]").forEach(b=>b.onclick=()=>{st.sl=+b.dataset.sl;st.edits={};render()});
@@ -315,7 +353,20 @@ function bind(){
   const drop=$("#drop");if(drop){drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");drop.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readCsv(f)}}
   on("#file","change",e=>{const f=e.target.files[0];if(f)readCsv(f)});
 }
+function load(key){
+  const src=SOURCES.find(s=>s.key===key)||SOURCES[0];st.src=src.key;
+  try{localStorage.setItem("forecaster_src",src.key)}catch(e){}
+  $("#app").innerHTML='<p class="wrap" style="padding-block:40px">Cargando datos…</p>';
+  fetch(src.file).then(r=>r.json()).then(d=>{D=d;resetState();
+    const t=dt(d.today);$("#todayTxt").textContent=`${DIA[t.getDay()]} ${t.getDate()} ${MES[t.getMonth()]} ${t.getFullYear()}`;
+    $("#src_note").textContent="Prototipo. "+d.source;render()})
+   .catch(()=>{$("#app").innerHTML='<p class="wrap" style="padding-block:40px">No se pudieron cargar los datos de esta fuente.</p>'});
+}
 window.addEventListener("hashchange",render);
-fetch("demo_data.json").then(r=>r.json()).then(d=>{D=d;$("#client").textContent=d.client;render()}).catch(()=>{$("#app").innerHTML='<p class="wrap" style="padding-block:40px">No se pudieron cargar los datos de la demo.</p>'});
+$("#src").addEventListener("change",e=>load(e.target.value));
+fetch("sources.json").then(r=>r.json()).then(list=>{SOURCES=list;let pref=null;try{pref=localStorage.getItem("forecaster_src")}catch(e){}
+  const k=SOURCES.some(s=>s.key===pref)?pref:SOURCES[0].key;
+  $("#src").innerHTML=SOURCES.map(s=>`<option value="${esc(s.key)}" ${s.key===k?"selected":""}>${esc(s.label)}</option>`).join("");load(k)})
+ .catch(()=>{$("#app").innerHTML='<p class="wrap" style="padding-block:40px">No se pudo cargar la lista de fuentes.</p>'});
 }
 </script>

@@ -35,4 +35,5 @@ id_ed25519*
 *.key
 
 # Datos derivados de Kaggle (licencia I+D): se regeneran con scripts/build_client_demo.py
-app/prototype/demo_data.json
+app/prototype/demo_data*.json
+app/prototype/sources.json

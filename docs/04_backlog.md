@@ -86,7 +86,8 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | [ ] | ETS multiplicativo (error/estacionalidad) en AutoETS | M | EXP-003 |
 | [ ] | Doble estacionalidad para series horarias (SeasonalNaive gana en M4 Hourly) | M | EXP-003 |
 | [ ] | Theta: revisar desestacionalización (brecha de MAE vs Nixtla en sintético) | S | EXP-001 |
-| [ ] | Elasticidad: restricción monótona en LightGBM para `price_index` y/o modelo log-log por categoría | M | EXP-002 |
+| [x] | Elasticidad: restricción monótona (`monotone` en el modelo global) — M5 por producto: −0.69 mediana | — | EXP-006 |
+| [ ] | Elasticidad cruzada (canibalización entre productos) en el simulador de precios | M | EXP-006 |
 | [ ] | Anomalías: detector global con exógenas por defecto + distribución de conteo (Poisson/NegBin) | M | EXP-002 |
 | [ ] | Conformal: más ventanas cuando haya historia; medir cobertura en datos reales | S | ADR 0003 |
 | [ ] | Rendimiento ETS: extra `[fast]` (numba) o kernels con `lfilter` como en ARIMAX | S | |
@@ -99,7 +100,7 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | [ ] | Validar el recorrido del portal con 3–5 compradores reales antes de construir la app | M |
 | [ ] | App real del portal conectada a la API (login, carga de archivos, jobs, historial de pedidos) | L |
 | [ ] | Exportar pedido sugerido a Excel / ERP; comparar pedido vs venta real | M |
-| [ ] | Simulador de precios en el portal cuando el cliente tenga precios (M5 o cliente real) | S |
+| [x] | Portal multi-fuente (Favorita, M5 con precios, Walmart semanal) con simulador de promoción/precio/descuentos — EXP-006 | — |
 | [ ] | Reporte automático de piloto (HTML/PDF): leaderboard, gráficos, ahorro estimado vs método del cliente | M |
 | [ ] | Selector de modelos del catálogo en el pipeline de demanda (`run_demand_pipeline(models=...)`) | S |
 | [ ] | Persistir modelos entrenados (`models/`) con versión, config y hash de datos | M |

@@ -122,3 +122,29 @@ promedio de 4 semanas (método típico del cliente). Validación honesta en la q
   - Útiles escolares Quito Norte: 6.300 reales vs < 1.000 previstas (campaña con 98% de la
     familia en promo, sin precedente). Límite conocido: efectos de promoción fuera del rango
     histórico.
+
+## EXP-006 · 2026-12-02 · Portal multi-fuente: M5 y Walmart 2014
+- **Objetivo:** probar el portal y el pipeline con otras fuentes de ventas reales.
+- **Comando:** `.venv/bin/python scripts/build_client_demo.py` (todas) o `... m5`.
+- **Validación honesta** (periodo anterior a "hoy", mismo procedimiento sin ver esos días):
+
+| Fuente | Nivel | Periodo validado | WAPE | Método actual | Sesgo | Cobertura 80% |
+|---|---|---|---|---|---|---|
+| Favorita | tienda × familia, diario | 15–30 jul 2017 | 9.1 | 19.5 | −1.7% | 78.0% |
+| M5 (agregado) | tienda × departamento, diario | 28 mar–24 abr 2016 | 10.3 | 17.5 | +1.3% | 77.5% |
+| M5 (usado) | tienda × producto, diario | 28 mar–24 abr 2016 | 31.5 | 36.3 | +3.6% | 78.3% |
+| Walmart 2014 | tienda × depto, semanal USD | 13 jul–31 ago 2012 | 5.7 | 6.1 | +1.5% | 77.8% |
+
+- **Hallazgos:**
+  - **Precio a nivel departamento no sirve para elasticidad:** el precio promedio de cientos de
+    productos casi no varía → curva plana y absurda (−30% de precio vendía menos). A nivel
+    **producto** sí hay señal (precio ≠ mediana el 19% de los días).
+  - **Restricción monótona** (`monotone={"price_index": -1}`, nuevo en `GlobalMLForecaster` y
+    `run_demand_pipeline(ml_monotone=...)`): elasticidad mediana −0.22 → **−0.69** (rango −1.78 a
+    −0.45, plausible para supermercado) sin perder precisión (WAPE 30.2 → 30.1 en prueba).
+  - Walmart semanal en verano: el pronóstico casi no mejora al promedio de 4 semanas (5.7 vs 6.1):
+    en periodos estables el valor está en los intervalos y en las temporadas, no en el punto.
+  - Markdowns de Walmart: curva casi plana → efecto débil (consistente con la literatura de la
+    competencia); el portal lo muestra con nota de baja confianza.
+  - Alertas M5: varios departamentos de una tienda caen el mismo día (incidente de tienda) y un
+    producto sin venta varios días seguidos (quiebre) → el portal las agrupa (16 → 12 tarjetas).

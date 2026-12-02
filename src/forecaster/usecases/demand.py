@@ -40,12 +40,21 @@ def run_demand_pipeline(
     engine: str = "native",
     ml_lags=(1, 7, 14, 28),
     ml_model=None,
+    freq="D",
+    season_length: int = 7,
+    exog: list[str] | None = None,
+    date_features=("dayofweek", "month", "day"),
+    rolling_windows=(7, 28),
+    ml_monotone: dict | None = None,
 ) -> dict:
     """df: histórico largo (unique_id, ds, y [+ exógenas]). X_future: exógenas futuras (h pasos).
 
     Si X_future es None el modelo ML se entrena solo con calendario+rezagos.
     `ml_lags`: incluir 364 captura el mismo periodo del año anterior (temporadas como la
     escolar). `ml_model`: regresor del catálogo, p.ej. make_regressor("lgbm_tweedie").
+    `freq`/`season_length`/`date_features`/`rolling_windows` adaptan a datos semanales
+    (p.ej. "W-FRI", 52, ("weekofyear", "month"), (4, 13)). `exog` fija las exógenas del
+    modelo global (por defecto se detectan las de retail).
     """
     df, price_ref = prepare_retail(df)
     classes = classify_demand(df)
@@ -60,7 +69,7 @@ def run_demand_pipeline(
     for ids, models in groups:
         if not ids:
             continue
-        eng = get_local_engine(models, engine=engine)
+        eng = get_local_engine(models, freq=freq, season_length=season_length, engine=engine)
         part = base[base.unique_id.isin(ids)]
         cvs.append(eng.cross_validation(part, h=h, n_windows=n_windows, step_size=h))
         fcs.append(eng.forecast(part, h=h, level=list(level)))
@@ -68,14 +77,23 @@ def run_demand_pipeline(
     fc = pd.concat(fcs, ignore_index=True)
 
     if use_ml:
-        exog = (
-            retail_exog(df)
-            if X_future is not None
-            else [c for c in ("festivo", "puente", "quincena", "prima") if c in df.columns]
-        )
+        if exog is None:
+            exog = (
+                retail_exog(df)
+                if X_future is not None
+                else [c for c in ("festivo", "puente", "quincena", "prima") if c in df.columns]
+            )
         st = [c for c in static if c in df.columns]
         ml = GlobalMLForecaster(
-            model=ml_model, lags=ml_lags, exog=exog, static=st, alias="LightGBM"
+            model=ml_model,
+            freq=freq,
+            lags=ml_lags,
+            rolling_windows=rolling_windows,
+            date_features=date_features,
+            exog=exog,
+            static=st,
+            alias="LightGBM",
+            monotone=ml_monotone,
         )
         if X_future is not None:
             X_future = X_future.copy()

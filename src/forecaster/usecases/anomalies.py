@@ -246,6 +246,7 @@ def retail_alerts(
     since: pd.Timestamp | None = None,
     explain_cols=("promo", "quincena", "festivo", "puente", "prima"),
     min_expected_zero: float = 5.0,
+    season_length: int = 7,
 ) -> pd.DataFrame:
     """Alertas para el cliente (lo que se muestra en el portal), no el detector crudo.
 
@@ -256,7 +257,7 @@ def retail_alerts(
     Devuelve: unique_id, ds, y, expected, kind (pico | caida | cero), reason.
     """
     cfg = cfg or AnomalyConfig()
-    res = detect_local(df, cfg)
+    res = detect_local(df, cfg, season_length=season_length)
     cols = [c for c in explain_cols if c in df.columns]
     res = res.merge(df[["unique_id", "ds", *cols]], on=["unique_id", "ds"], how="left")
     explained = res[cols].fillna(0).sum(axis=1) > 0 if cols else False

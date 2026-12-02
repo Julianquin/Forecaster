@@ -102,6 +102,22 @@ Favorita (E2).
 
 ---
 
+## 2026-12-02 · Sesión 2 (cont.) — Portal multi-fuente
+**Pedido del usuario:** probar el portal con otras fuentes de datos.
+
+**Hecho:**
+- Generador multi-fuente (`scripts/build_client_demo.py`): Favorita, M5 (por producto, con
+  precios) y Walmart 2014 (semanal, USD); selector de fuente en el portal; textos derivados
+  de los datos; simulador genérico (promoción / precio / descuentos); alertas agrupadas.
+- Pipeline: `freq`, `season_length`, `exog`, `date_features`, `rolling_windows`, `ml_monotone`.
+  Modelo global: restricciones monótonas. Alertas: `season_length`.
+- EXP-006: precio por departamento no da elasticidad; por producto + monótono → −0.69.
+- Artifact actualizado (misma URL, versión 2). 41 tests verdes.
+
+**Siguiente:** validar el portal con compradores; elasticidad cruzada; E1.
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**
