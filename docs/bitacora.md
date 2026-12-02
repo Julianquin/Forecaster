@@ -118,6 +118,29 @@ Favorita (E2).
 
 ---
 
+## 2026-12-02 · Sesión 2 (cont.) — Pronósticos planos, XGBoost y bandas
+**Pedido del usuario:** evitar pronósticos planos (Walmart tienda 43), evaluar XGBoost, mejorar
+bandas; agregar al backlog lo propuesto; evaluar integrar el proyecto snowclaw.
+
+**Decisiones del usuario:**
+- **snowclaw: no integrar por ahora** (código con señales de ser de una empresa: esquemas
+  corporativos y reglas de negocio de un cliente). No se copió nada; la copia de lectura se borró.
+- XGBoost solo si mejora a LightGBM → no mejora de forma significativa, no se cambia.
+
+**Hecho:**
+- EXP-007 (`scripts/exp_model_strategy.py`): 7 estrategias × 3 fuentes × 2 periodos. La causa de
+  los planos era elegir el mejor modelo por serie. Nuevo `selection="global"` por defecto:
+  planos 11.8% → 0.9%, WAPE 15.9 → 15.6, cobertura 80% 75.8 → 78.9.
+- Portal regenerado (artifact versión 3): validación honesta Favorita 8.7 vs 19.5, M5 30.5 vs
+  36.3, Walmart 5.6 vs 6.1; cobertura 80% ≈ 80% en las tres.
+- Backlog: guion de entrevista de 30 min; bandas adaptativas ACI/PID desde papers; XGBoost como
+  ensamble en GPU.
+
+**Siguiente:** bandas adaptativas (cambio de nivel de Favorita en agosto: cobertura 71%),
+guion de entrevista, E1.
+
+---
+
 <!-- Plantilla
 ## AAAA-MM-DD · Sesión N — Título
 **Objetivo:**

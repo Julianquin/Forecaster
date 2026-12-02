@@ -79,7 +79,8 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | [x] | Rezago anual (364) + Tweedie configurables en el pipeline (`ml_lags`, `ml_model`) | — | EXP-005 |
 | [ ] | Validación fuera de muestra del procedimiento completo (no solo backtest de selección) como métrica estándar de reportes | S | EXP-005 |
 | [ ] | Efecto de promociones fuera del rango histórico (campañas grandes): features de intensidad y alerta de extrapolación | M | EXP-005 |
-| [ ] | XGBoost Tweedie vs LightGBM en GPU con varias ventanas (hoy empate, 4× más lento en CPU) | S | EXP-005 |
+| [x] | Pronósticos planos: `selection="global"` por defecto (planos 11.8% → 0.9%, WAPE 15.9 → 15.6) | — | EXP-007 |
+| [ ] | XGBoost como ensamble con LightGBM (S4) en GPU: hoy empate (0.1 pp) y 4× más lento en CPU | S | EXP-005, EXP-007 |
 | [ ] | Objetivo Tweedie configurable en el pipeline de demanda (ganó a L2 en M5) | S | EXP-004 |
 | [ ] | Más features del modelo global: desviación móvil, momentum de precio, días desde la última venta; entrenar multi-tienda | M | EXP-004 |
 | [ ] | Ensamble AutoETS + ML (promedio o por clase de demanda) | S | EXP-004 |
@@ -90,6 +91,7 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | [ ] | Elasticidad cruzada (canibalización entre productos) en el simulador de precios | M | EXP-006 |
 | [ ] | Anomalías: detector global con exógenas por defecto + distribución de conteo (Poisson/NegBin) | M | EXP-002 |
 | [ ] | Conformal: más ventanas cuando haya historia; medir cobertura en datos reales | S | ADR 0003 |
+| [ ] | Bandas conformales adaptativas en línea (ACI, conformal PID con scorecaster) implementadas desde los papers; ensanchar en días con eventos exógenos | M | Cobertura Favorita 71% |
 | [ ] | Rendimiento ETS: extra `[fast]` (numba) o kernels con `lfilter` como en ARIMAX | S | |
 
 ## E4 · Producto — P1
@@ -124,6 +126,7 @@ usan exógenas**: futuras (F), históricas (H) y estáticas (S). Sin dependencia
 | Estado | Tarea | Esf. |
 |---|---|---|
 | [ ] | 3–5 entrevistas de descubrimiento con retailers colombianos | M |
+| [ ] | Guion de entrevista de 30 min con el portal (recorrido, preguntas por pantalla, qué medir: confianza en el número, uso del rango, decisión de pedido) | S |
 | [ ] | 1–2 pilotos con datos reales; caso de éxito documentado | L |
 | [ ] | Definir precios y empaquetado (piloto / SaaS / servicios) | S |
 | [ ] | Contrato de tratamiento de datos (Ley 1581 de 2012) y plantilla de NDA | S |

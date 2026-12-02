@@ -46,6 +46,7 @@ def run_demand_pipeline(
     date_features=("dayofweek", "month", "day"),
     rolling_windows=(7, 28),
     ml_monotone: dict | None = None,
+    selection: str = "global",
 ) -> dict:
     """df: histórico largo (unique_id, ds, y [+ exógenas]). X_future: exógenas futuras (h pasos).
 
@@ -55,6 +56,10 @@ def run_demand_pipeline(
     `freq`/`season_length`/`date_features`/`rolling_windows` adaptan a datos semanales
     (p.ej. "W-FRI", 52, ("weekofyear", "month"), (4, 13)). `exog` fija las exógenas del
     modelo global (por defecto se detectan las de retail).
+    `selection`: "global" (por defecto) usa el modelo global en todas las series y solo cae a un
+    modelo local si el global no tiene pronóstico; "best" elige el mejor modelo por serie en
+    backtest. EXP-007: "best" se sobreajusta al ruido del backtest y deja ~12% de pronósticos
+    planos; "global" tiene menor error (15.6 vs 15.9 WAPE) y mejor cobertura (78.9 vs 75.8%).
     """
     df, price_ref = prepare_retail(df)
     classes = classify_demand(df)
@@ -113,6 +118,13 @@ def run_demand_pipeline(
     ev = evaluate(cv, train_df=base)
     ev = ev.dropna(subset=[metric])
     best = best_model_per_series(ev, metric)
+    if selection == "global" and use_ml:
+        ok = fc.groupby("unique_id")["LightGBM"].apply(lambda s: s.notna().all())
+        best = best.copy()
+        for uid in ok[ok].index:
+            best[uid] = "LightGBM"
+    elif selection not in ("global", "best"):
+        raise ValueError(f"selection debe ser 'global' o 'best', no {selection!r}")
     final = []
     for uid, g in fc.groupby("unique_id"):
         m = best.get(uid)

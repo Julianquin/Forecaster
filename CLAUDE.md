@@ -57,6 +57,8 @@ make dashboard    # :8501                    | make api         # :8000/docs
   `make ingest`.
 - **Portal del cliente (prototipo)** con ventas reales de Favorita: `app/prototype/` +
   `scripts/build_client_demo.py`; artifact https://claude.ai/artifact/Ft4YMC1qwRT6H2WqSWygRr
-  (`docs/08_experiencia_cliente.md`). Base del modelo global: LightGBM Tweedie + rezago 364 (EXP-005).
+  (`docs/08_experiencia_cliente.md`), 3 fuentes (Favorita, M5, Walmart). Modelo: LightGBM Tweedie +
+  rezago 364 para TODAS las series (`selection="global"`, EXP-007); XGBoost no mejora (no se usa).
+- snowclaw (proyecto externo del usuario): decisión de NO integrar por ahora.
 - **Siguiente:** validar el portal con compradores → E1 (catálogo) → escalar Favorita.
   E0 (traspaso a GPU) cuando el usuario cambie de máquina. Backlog: `docs/04_backlog.md`.

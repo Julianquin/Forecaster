@@ -148,3 +148,36 @@ promedio de 4 semanas (método típico del cliente). Validación honesta en la q
     competencia); el portal lo muestra con nota de baja confianza.
   - Alertas M5: varios departamentos de una tienda caen el mismo día (incidente de tienda) y un
     producto sin venta varios días seguidos (quiebre) → el portal las agrupa (16 → 12 tarjetas).
+
+## EXP-007 · 2026-12-02 · Estrategia de modelo: pronósticos planos, XGBoost y bandas
+- **Pregunta del usuario:** hay pronósticos planos (p.ej. Walmart tienda 43, tipo C); ¿se evitan
+  con otro modelo? ¿XGBoost?
+- **Diagnóstico:** los planos vienen de elegir "el mejor modelo por serie" en backtest: gana un
+  modelo constante (WindowAverage, Theta, ETS sin estacionalidad, Croston) en 19/72 series de
+  Walmart y 12/72 de M5. En series estables el número acierta, pero se pierde el patrón dentro
+  del mes y el comprador no confía en una línea recta.
+- **Diseño:** 7 estrategias × 3 fuentes × 2 periodos fuera de muestra (anterior a "hoy" y el
+  horizonte real). Bandas conformales a partir del backtest de cada estrategia.
+  Comando: `.venv/bin/python scripts/exp_model_strategy.py` → `reports/benchmarks/exp007_estrategias.csv`.
+
+Promedio de las 6 corridas:
+
+| Estrategia | WAPE | Sesgo | Cobertura 80 | Cobertura 95 | Ancho 80 | Planos |
+|---|---|---|---|---|---|---|
+| S1 mejor por serie (anterior) | 15.9 | +1.8 | 75.8 | 89.3 | 46.0 | 11.8% |
+| **S2 LightGBM global (elegida)** | 15.6 | +2.4 | **78.9** | 90.6 | 47.6 | **0.9%** |
+| S3 XGBoost global | 15.5 | +1.5 | 78.0 | 90.3 | 48.5 | 3.0% |
+| S4 LightGBM + XGBoost | 15.5 | +1.9 | 78.1 | 90.4 | 47.5 | 2.3% |
+| S5 LightGBM + mejor local | 15.7 | +2.4 | 77.8 | 90.4 | 46.8 | 9.5% |
+| S6 LightGBM + XGBoost + AutoETS | 15.4 | +2.3 | 78.4 | 90.5 | 47.3 | 9.0% |
+| S7 mejor global/ensamble por serie | 15.5 | +2.0 | 77.3 | 89.6 | 45.7 | 4.9% |
+
+- **Decisión:** `run_demand_pipeline(selection="global")` por defecto (LightGBM para todas las
+  series; local solo si el global no tiene pronóstico). "best" queda como opción.
+- **XGBoost:** 0.1 pp mejor que LightGBM (dentro del ruido) y 4× más lento en CPU → no se cambia
+  (regla del usuario). Reevaluar como ensamble S4 en GPU.
+- **Bandas:** bien calibradas en promedio con S2 (78.9% / 90.6%), pero Favorita en el horizonte
+  real queda en ~71% para TODAS las estrategias (cambio de nivel en agosto, sesgo +8%): no es un
+  problema de modelo sino de adaptación → bandas conformales adaptativas (backlog E3).
+- "Planos" se mide como CV del pronóstico < 2%; en series muy estables (Walmart) es un umbral
+  estricto.
